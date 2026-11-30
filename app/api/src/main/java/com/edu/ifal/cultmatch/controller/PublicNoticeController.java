@@ -1,7 +1,7 @@
 package com.edu.ifal.cultmatch.controller;
 
-import com.edu.ifal.cultmatch.dto.PublicNoticeRequestDTO;
-import com.edu.ifal.cultmatch.dto.PublicNoticeResponseDTO;
+import com.edu.ifal.cultmatch.dto.publicNotice.PublicNoticeRequestDTO;
+import com.edu.ifal.cultmatch.dto.publicNotice.PublicNoticeResponseDTO;
 import com.edu.ifal.cultmatch.enums.FundingSphere;
 import com.edu.ifal.cultmatch.service.PublicNoticeService;
 import org.springframework.http.HttpStatus;

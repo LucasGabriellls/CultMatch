@@ -1,30 +1,22 @@
-package com.edu.ifal.cultmatch.dto;
+package com.edu.ifal.cultmatch.dto.publicNotice;
 
 import com.edu.ifal.cultmatch.enums.FundingSphere;
-import com.edu.ifal.cultmatch.enums.PublicNoticeStatus;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 
-public class PublicNoticeResponseDTO {
+public class PublicNoticeRequestDTO {
 
-    private Long id;
     private String title;
     private FundingSphere fundingSphere;
+    private String state;
     private String city;
     private String artisticArea;
     private LocalDate registrationDeadline;
-    private PublicNoticeStatus status;
+    private BigDecimal financialCeiling;
     private String officialLink;
 
-    public PublicNoticeResponseDTO() {
-    }
-
-    public Long getId() {
-        return id;
-    }
-
-    public void setId(Long id) {
-        this.id = id;
+    public PublicNoticeRequestDTO() {
     }
 
     public String getTitle() {
@@ -41,6 +33,14 @@ public class PublicNoticeResponseDTO {
 
     public void setFundingSphere(FundingSphere fundingSphere) {
         this.fundingSphere = fundingSphere;
+    }
+
+    public String getState() {
+        return state;
+    }
+
+    public void setState(String state) {
+        this.state = state;
     }
 
     public String getCity() {
@@ -67,12 +67,12 @@ public class PublicNoticeResponseDTO {
         this.registrationDeadline = registrationDeadline;
     }
 
-    public PublicNoticeStatus getStatus() {
-        return status;
+    public BigDecimal getFinancialCeiling() {
+        return financialCeiling;
     }
 
-    public void setStatus(PublicNoticeStatus status) {
-        this.status = status;
+    public void setFinancialCeiling(BigDecimal financialCeiling) {
+        this.financialCeiling = financialCeiling;
     }
 
     public String getOfficialLink() {

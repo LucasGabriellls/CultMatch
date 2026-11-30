@@ -1,10 +1,11 @@
 package com.edu.ifal.cultmatch.service;
 
-import com.edu.ifal.cultmatch.dto.PublicNoticeRequestDTO;
-import com.edu.ifal.cultmatch.dto.PublicNoticeResponseDTO;
+import com.edu.ifal.cultmatch.dto.publicNotice.PublicNoticeRequestDTO;
+import com.edu.ifal.cultmatch.dto.publicNotice.PublicNoticeResponseDTO;
 import com.edu.ifal.cultmatch.entity.PublicNotice;
 import com.edu.ifal.cultmatch.enums.FundingSphere;
 import com.edu.ifal.cultmatch.enums.PublicNoticeStatus;
+import com.edu.ifal.cultmatch.mapper.PublicNoticeMapper;
 import com.edu.ifal.cultmatch.repository.PublicNoticeRepository;
 import org.springframework.stereotype.Service;
 
@@ -14,17 +15,20 @@ import java.util.List;
 public class PublicNoticeService {
 
     private final PublicNoticeRepository publicNoticeRepository;
+    private final PublicNoticeMapper publicNoticeMapper;
 
-    public PublicNoticeService(PublicNoticeRepository publicNoticeRepository) {
+    public PublicNoticeService(PublicNoticeRepository publicNoticeRepository, PublicNoticeMapper publicNoticeMapper) {
         this.publicNoticeRepository = publicNoticeRepository;
+        this.publicNoticeMapper = publicNoticeMapper;
     }
 
-    public PublicNoticeResponseDTO create(PublicNoticeRequestDTO dto) {
-        PublicNotice publicNotice = toEntity(dto);
+    public PublicNoticeResponseDTO create(PublicNoticeRequestDTO request) {
+        PublicNotice publicNotice = publicNoticeMapper.toEntity(request);
+
         publicNotice.setStatus(PublicNoticeStatus.OPEN);
 
         PublicNotice savedPublicNotice = publicNoticeRepository.save(publicNotice);
-        return toResponseDTO(savedPublicNotice);
+        return publicNoticeMapper.toResponseDTO(savedPublicNotice);
     }
 
     public List<PublicNoticeResponseDTO> findByFilters(
@@ -38,7 +42,7 @@ public class PublicNoticeService {
                 PublicNoticeStatus.OPEN);
 
         return publicNotices.stream()
-                .map(this::toResponseDTO)
+                .map(publicNoticeMapper::toResponseDTO)
                 .toList();
     }
 
@@ -48,31 +52,5 @@ public class PublicNoticeService {
 
         publicNotice.setStatus(PublicNoticeStatus.CLOSED);
         publicNoticeRepository.save(publicNotice);
-    }
-
-    private PublicNotice toEntity(PublicNoticeRequestDTO dto) {
-        PublicNotice publicNotice = new PublicNotice();
-        publicNotice.setTitle(dto.getTitle());
-        publicNotice.setFundingSphere(dto.getFundingSphere());
-        publicNotice.setState(dto.getState());
-        publicNotice.setCity(dto.getCity());
-        publicNotice.setArtisticArea(dto.getArtisticArea());
-        publicNotice.setRegistrationDeadline(dto.getRegistrationDeadline());
-        publicNotice.setFinancialCeiling(dto.getFinancialCeiling());
-        publicNotice.setOfficialLink(dto.getOfficialLink());
-        return publicNotice;
-    }
-
-    private PublicNoticeResponseDTO toResponseDTO(PublicNotice publicNotice) {
-        PublicNoticeResponseDTO dto = new PublicNoticeResponseDTO();
-        dto.setId(publicNotice.getId());
-        dto.setTitle(publicNotice.getTitle());
-        dto.setFundingSphere(publicNotice.getFundingSphere());
-        dto.setCity(publicNotice.getCity());
-        dto.setArtisticArea(publicNotice.getArtisticArea());
-        dto.setRegistrationDeadline(publicNotice.getRegistrationDeadline());
-        dto.setStatus(publicNotice.getStatus());
-        dto.setOfficialLink(publicNotice.getOfficialLink());
-        return dto;
     }
 }
