@@ -1,14 +1,29 @@
-package com.edu.ifal.cultmatch.dto.publicNotice;
+package com.edu.ifal.cultmatch.entity;
 
+import com.edu.ifal.cultmatch.enums.FundingCallStatus;
 import com.edu.ifal.cultmatch.enums.FundingSphere;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
-public class PublicNoticeRequestDTO {
+@Entity
+public class FundingCall {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
 
     private String title;
+
+    @Enumerated(EnumType.STRING)
     private FundingSphere fundingSphere;
+
     private String state;
     private String city;
     private String artisticArea;
@@ -16,7 +31,18 @@ public class PublicNoticeRequestDTO {
     private BigDecimal financialCeiling;
     private String officialLink;
 
-    public PublicNoticeRequestDTO() {
+    @Enumerated(EnumType.STRING)
+    private FundingCallStatus status;
+
+    public FundingCall() {
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
     }
 
     public String getTitle() {
@@ -81,5 +107,13 @@ public class PublicNoticeRequestDTO {
 
     public void setOfficialLink(String officialLink) {
         this.officialLink = officialLink;
+    }
+
+    public FundingCallStatus getStatus() {
+        return status;
+    }
+
+    public void setStatus(FundingCallStatus status) {
+        this.status = status;
     }
 }
