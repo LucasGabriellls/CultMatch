@@ -30,6 +30,8 @@ import static org.mockito.Mockito.*;
 @ExtendWith(MockitoExtension.class)
 class FundingCallServiceTest {
 
+    private static final LocalDate TODAY = LocalDate.of(2025, 12, 1);
+
     @Mock
     private FundingCallRepository fundingCallRepository;
 
@@ -94,7 +96,7 @@ class FundingCallServiceTest {
         );
 
         when(fundingCallRepository.findByFilters(
-                fundingSphere, city, artisticArea, FundingCallStatus.ABERTO))
+                fundingSphere, city, artisticArea, FundingCallStatus.ABERTO, TODAY))
                 .thenReturn(entities);
         when(fundingCallMapper.toResponseDTO(entities.get(0))).thenReturn(expected.get(0));
         when(fundingCallMapper.toResponseDTO(entities.get(1))).thenReturn(expected.get(1));
@@ -107,14 +109,14 @@ class FundingCallServiceTest {
         assertThat(result).isEqualTo(expected);
 
         verify(fundingCallRepository)
-                .findByFilters(fundingSphere, city, artisticArea, FundingCallStatus.ABERTO);
+                .findByFilters(fundingSphere, city, artisticArea, FundingCallStatus.ABERTO, TODAY);
         verify(fundingCallMapper, times(2)).toResponseDTO(any());
     }
 
     @Test
     @DisplayName("Should return empty list when no funding calls match filters")
     void shouldReturnEmptyListWhenNoMatches() {
-        when(fundingCallRepository.findByFilters(any(), any(), any(), any()))
+        when(fundingCallRepository.findByFilters(any(), any(), any(), any(), any(LocalDate.class)))
                 .thenReturn(List.of());
 
         List<FundingCallResponseDTO> result =
@@ -127,9 +129,22 @@ class FundingCallServiceTest {
     }
 
     @Test
+    @DisplayName("Should pass current clock date to repository filters")
+    void shouldPassCurrentClockDateToRepository() {
+        when(fundingCallRepository.findByFilters(
+                null, null, null, FundingCallStatus.ABERTO, TODAY))
+                .thenReturn(List.of());
+
+        fundingCallService.findByFilters(null, null, null);
+
+        verify(fundingCallRepository).findByFilters(
+                null, null, null, FundingCallStatus.ABERTO, TODAY);
+    }
+
+    @Test
     @DisplayName("Should propagate exception when repository fails on findByFilters")
     void shouldPropagateExceptionWhenFindByFiltersFails() {
-        when(fundingCallRepository.findByFilters(any(), any(), any(), any()))
+        when(fundingCallRepository.findByFilters(any(), any(), any(), any(), any(LocalDate.class)))
                 .thenThrow(new RuntimeException("Database error"));
 
         assertThatThrownBy(() ->

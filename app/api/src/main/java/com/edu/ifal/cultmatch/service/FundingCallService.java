@@ -53,11 +53,13 @@ public class FundingCallService {
             FundingSphere sphere,
             String city,
             String artisticArea) {
+        LocalDate today = LocalDate.now(clock);
         List<FundingCall> fundingCall = fundingCallRepository.findByFilters(
                 sphere,
                 city,
                 artisticArea,
-                FundingCallStatus.ABERTO);
+                FundingCallStatus.ABERTO,
+                today);
 
         return fundingCall.stream()
                 .map(fundingCallMapper::toResponseDTO)
