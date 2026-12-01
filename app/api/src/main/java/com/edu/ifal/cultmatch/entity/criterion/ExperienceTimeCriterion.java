@@ -1,10 +1,12 @@
-package com.edu.ifal.cultmatch.entity;
+package com.edu.ifal.cultmatch.entity.criterion;
 
-public class ExperienceTimeCriteria implements EligibilityCriteria {
+import com.edu.ifal.cultmatch.entity.Proponent;
+
+public class ExperienceTimeCriterion implements EligibilityCriterion {
 
     private final int minimumYears;
 
-    public ExperienceTimeCriteria(int minimumYears) {
+    public ExperienceTimeCriterion(int minimumYears) {
         this.minimumYears = minimumYears;
     }
 

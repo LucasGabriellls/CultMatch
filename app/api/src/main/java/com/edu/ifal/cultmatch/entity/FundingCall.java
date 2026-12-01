@@ -2,27 +2,32 @@ package com.edu.ifal.cultmatch.entity;
 
 import com.edu.ifal.cultmatch.enums.FundingCallStatus;
 import com.edu.ifal.cultmatch.enums.FundingSphere;
+import com.edu.ifal.cultmatch.exception.BusinessRuleException;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import lombok.Getter;
+import lombok.Setter;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
 @Entity
+@Getter
 public class FundingCall {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Setter
     private Long id;
 
     private String title;
 
     @Enumerated(EnumType.STRING)
-    private FundingSphere fundingSphere;
+    private FundingSphere sphere;
 
     private String state;
     private String city;
@@ -34,86 +39,90 @@ public class FundingCall {
     @Enumerated(EnumType.STRING)
     private FundingCallStatus status;
 
-    public FundingCall() {
+    protected FundingCall() {
     }
 
-    public Long getId() {
-        return id;
-    }
+    private FundingCall(String title, FundingSphere sphere, String state, String city,
+                       String artisticArea, LocalDate registrationDeadline,
+                       BigDecimal financialCeiling, String officialLink, LocalDate today) {
 
-    public void setId(Long id) {
-        this.id = id;
-    }
+        validateNotBlank(title, "O título do edital é obrigatório.");
+        validateNotBlank(artisticArea, "A área artística é obrigatória.");
+        validateNotBlank(officialLink, "O link oficial é obrigatório.");
 
-    public String getTitle() {
-        return title;
-    }
+        validateNotNull(sphere, "A esfera do edital é obrigatória.");
+        validateNotNull(registrationDeadline, "O prazo de inscrição é obrigatório.");
+        validateTodayNotNull(today, "A data atual é obrigatória.");
+        validateNotNull(financialCeiling, "O teto financeiro é obrigatório.");
 
-    public void setTitle(String title) {
-        this.title = title;
-    }
+        if (registrationDeadline.isBefore(today)) {
+            throw new BusinessRuleException("O prazo de inscrição não pode ser anterior à data atual.");
+        }
+        if (financialCeiling.compareTo(BigDecimal.ZERO) <= 0) {
+            throw new BusinessRuleException("O teto financeiro deve ser maior que zero.");
+        }
 
-    public FundingSphere getFundingSphere() {
-        return fundingSphere;
-    }
+        switch (sphere) {
+            case MUNICIPAL -> {
+                validateNotBlank(state, "O estado é obrigatório para editais municipais.");
+                validateNotBlank(city, "A cidade é obrigatória para editais municipais.");
+            }
+            case ESTADUAL -> {
+                validateNotBlank(state, "O estado é obrigatório para editais estaduais.");
+                city = null;
+            }
+            case FEDERAL -> {
+                state = null;
+                city = null;
+            }
+            default -> throw new IllegalStateException("Esfera não suportada: " + sphere);
+        }
 
-    public void setFundingSphere(FundingSphere fundingSphere) {
-        this.fundingSphere = fundingSphere;
-    }
-
-    public String getState() {
-        return state;
-    }
-
-    public void setState(String state) {
+        this.title = title.trim();
+        this.sphere = sphere;
         this.state = state;
-    }
-
-    public String getCity() {
-        return city;
-    }
-
-    public void setCity(String city) {
         this.city = city;
-    }
-
-    public String getArtisticArea() {
-        return artisticArea;
-    }
-
-    public void setArtisticArea(String artisticArea) {
-        this.artisticArea = artisticArea;
-    }
-
-    public LocalDate getRegistrationDeadline() {
-        return registrationDeadline;
-    }
-
-    public void setRegistrationDeadline(LocalDate registrationDeadline) {
+        this.artisticArea = artisticArea.trim();
         this.registrationDeadline = registrationDeadline;
-    }
-
-    public BigDecimal getFinancialCeiling() {
-        return financialCeiling;
-    }
-
-    public void setFinancialCeiling(BigDecimal financialCeiling) {
         this.financialCeiling = financialCeiling;
+        this.officialLink = officialLink.trim();
+        this.status = FundingCallStatus.ABERTO;
     }
 
-    public String getOfficialLink() {
-        return officialLink;
+    public static FundingCall create(String title, FundingSphere sphere, String state, String city,
+                                     String artisticArea, LocalDate registrationDeadline,
+                                     BigDecimal financialCeiling, String officialLink, LocalDate today) {
+        return new FundingCall(title, sphere, state, city, artisticArea, registrationDeadline,
+                financialCeiling, officialLink, today);
     }
 
-    public void setOfficialLink(String officialLink) {
-        this.officialLink = officialLink;
+    private static void validateNotBlank(String value, String message) {
+        if (value == null || value.isBlank()) {
+            throw new BusinessRuleException(message);
+        }
     }
 
-    public FundingCallStatus getStatus() {
-        return status;
+    private static void validateNotNull(Object value, String message) {
+        if (value == null) {
+            throw new BusinessRuleException(message);
+        }
     }
 
-    public void setStatus(FundingCallStatus status) {
-        this.status = status;
+    private static void validateTodayNotNull(LocalDate today, String message) {
+        if (today == null) {
+            throw new IllegalArgumentException(message);
+        }
+    }
+
+    public void close() {
+        if (this.status == FundingCallStatus.ENCERRADO) {
+            return;
+        }
+        this.status = FundingCallStatus.ENCERRADO;
+    }
+
+    public boolean isOpen(LocalDate today) {
+        validateTodayNotNull(today, "A data atual é obrigatória.");
+        return status == FundingCallStatus.ABERTO && !registrationDeadline.isBefore(today);
     }
 }

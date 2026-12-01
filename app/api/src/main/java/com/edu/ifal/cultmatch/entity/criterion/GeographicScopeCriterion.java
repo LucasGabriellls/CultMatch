@@ -1,11 +1,13 @@
-package com.edu.ifal.cultmatch.entity;
+package com.edu.ifal.cultmatch.entity.criterion;
 
-public class GeographicScopeCriteria implements EligibilityCriteria {
+import com.edu.ifal.cultmatch.entity.Proponent;
+
+public class GeographicScopeCriterion implements EligibilityCriterion {
 
     private final String state;
     private final String city;
 
-    public GeographicScopeCriteria(String state, String city) {
+    public GeographicScopeCriterion(String state, String city) {
         this.state = state;
         this.city = city;
     }

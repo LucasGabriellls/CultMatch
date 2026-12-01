@@ -1,18 +1,18 @@
-package com.edu.ifal.cultmatch.dto.fundingCall;
+package com.edu.ifal.cultmatch.dto.fundingcall;
 
+import com.edu.ifal.cultmatch.enums.FundingCallStatus;
 import com.edu.ifal.cultmatch.enums.FundingSphere;
 
-import java.math.BigDecimal;
 import java.time.LocalDate;
 
-public record FundingCallRequestDTO(
+public record FundingCallResponseDTO(
+        Long id,
         String title,
-        FundingSphere fundingSphere,
-        String state,
+        FundingSphere sphere,
         String city,
         String artisticArea,
         LocalDate registrationDeadline,
-        BigDecimal financialCeiling,
+        FundingCallStatus status,
         String officialLink
 ) {
 }
