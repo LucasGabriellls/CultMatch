@@ -23,34 +23,34 @@ public class FundingCallService {
     }
 
     public FundingCallResponseDTO create(FundingCallRequestDTO request) {
-        FundingCall publicNotice = fundingCallMapper.toEntity(request);
+        FundingCall fundingCall = fundingCallMapper.toEntity(request);
 
-        publicNotice.setStatus(FundingCallStatus.OPEN);
+        fundingCall.setStatus(FundingCallStatus.ABERTO);
 
-        FundingCall savedPublicNotice = fundingCallRepository.save(publicNotice);
-        return fundingCallMapper.toResponseDTO(savedPublicNotice);
+        FundingCall savedFundingCall = fundingCallRepository.save(fundingCall);
+        return fundingCallMapper.toResponseDTO(savedFundingCall);
     }
 
     public List<FundingCallResponseDTO> findByFilters(
             FundingSphere fundingSphere,
             String city,
             String artisticArea) {
-        List<FundingCall> publicNotices = fundingCallRepository.findByFilters(
+        List<FundingCall> fundingCall = fundingCallRepository.findByFilters(
                 fundingSphere,
                 city,
                 artisticArea,
-                FundingCallStatus.OPEN);
+                FundingCallStatus.ABERTO);
 
-        return publicNotices.stream()
+        return fundingCall.stream()
                 .map(fundingCallMapper::toResponseDTO)
                 .toList();
     }
 
-    public void closePublicNotice(Long id) {
-        FundingCall publicNotice = fundingCallRepository.findById(id)
+    public void closeFundingCall(Long id) {
+        FundingCall fundingCall = fundingCallRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Public notice not found: " + id));
 
-        publicNotice.setStatus(FundingCallStatus.CLOSED);
-        fundingCallRepository.save(publicNotice);
+        fundingCall.setStatus(FundingCallStatus.FECHADO);
+        fundingCallRepository.save(fundingCall);
     }
 }

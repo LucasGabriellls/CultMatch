@@ -47,7 +47,7 @@ public class FundingCallController {
 
     @PatchMapping("/{id}/close")
     public ResponseEntity<Void> close(@PathVariable Long id) {
-        fundingCallService.closePublicNotice(id);
+        fundingCallService.closeFundingCall(id);
         return ResponseEntity.noContent().build();
     }
 }
