@@ -5,6 +5,7 @@ import com.edu.ifal.cultmatch.dto.fundingcall.FundingCallResponseDTO;
 import com.edu.ifal.cultmatch.entity.FundingCall;
 import com.edu.ifal.cultmatch.enums.FundingCallStatus;
 import com.edu.ifal.cultmatch.enums.FundingSphere;
+import com.edu.ifal.cultmatch.exception.ResourceNotFoundException;
 import com.edu.ifal.cultmatch.mapper.FundingCallMapper;
 import com.edu.ifal.cultmatch.repository.FundingCallRepository;
 import org.junit.jupiter.api.DisplayName;
@@ -156,6 +157,22 @@ class FundingCallServiceTest {
     }
 
     @Test
+    @DisplayName("Should do nothing when funding call is already closed")
+    void shouldNotSaveWhenAlreadyClosed() {
+        Long id = 1L;
+        FundingCall entity = buildEntity(id, "Edital A");
+        entity.close();
+
+        when(fundingCallRepository.findById(id)).thenReturn(Optional.of(entity));
+
+        fundingCallService.closeFundingCall(id);
+
+        assertThat(entity.getStatus()).isEqualTo(FundingCallStatus.ENCERRADO);
+        verify(fundingCallRepository).findById(id);
+        verify(fundingCallRepository, never()).save(any());
+    }
+
+    @Test
     @DisplayName("Should throw exception when funding call is not found")
     void shouldThrowExceptionWhenNotFound() {
         Long id = 999L;
@@ -163,7 +180,8 @@ class FundingCallServiceTest {
         when(fundingCallRepository.findById(id)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> fundingCallService.closeFundingCall(id))
-                .isInstanceOf(RuntimeException.class);
+                .isInstanceOf(ResourceNotFoundException.class)
+                .hasMessage("Edital não encontrado com id: " + id);
 
         verify(fundingCallRepository, never()).save(any());
     }

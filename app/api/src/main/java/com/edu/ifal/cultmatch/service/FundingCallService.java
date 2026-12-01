@@ -5,9 +5,11 @@ import com.edu.ifal.cultmatch.dto.fundingcall.FundingCallResponseDTO;
 import com.edu.ifal.cultmatch.entity.FundingCall;
 import com.edu.ifal.cultmatch.enums.FundingCallStatus;
 import com.edu.ifal.cultmatch.enums.FundingSphere;
+import com.edu.ifal.cultmatch.exception.ResourceNotFoundException;
 import com.edu.ifal.cultmatch.mapper.FundingCallMapper;
 import com.edu.ifal.cultmatch.repository.FundingCallRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Clock;
 import java.time.LocalDate;
@@ -28,6 +30,7 @@ public class FundingCallService {
         this.clock = clock;
     }
 
+    @Transactional
     public FundingCallResponseDTO create(FundingCallRequestDTO request) {
         LocalDate today = LocalDate.now(clock);
         FundingCall fundingCall = FundingCall.create(
@@ -45,6 +48,7 @@ public class FundingCallService {
         return fundingCallMapper.toResponseDTO(savedFundingCall);
     }
 
+    @Transactional(readOnly = true)
     public List<FundingCallResponseDTO> findByFilters(
             FundingSphere sphere,
             String city,
@@ -60,9 +64,14 @@ public class FundingCallService {
                 .toList();
     }
 
+    @Transactional
     public void closeFundingCall(Long id) {
         FundingCall fundingCall = fundingCallRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Public notice not found: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Edital não encontrado com id: " + id));
+
+        if (fundingCall.getStatus() == FundingCallStatus.ENCERRADO) {
+            return;
+        }
 
         fundingCall.close();
         fundingCallRepository.save(fundingCall);

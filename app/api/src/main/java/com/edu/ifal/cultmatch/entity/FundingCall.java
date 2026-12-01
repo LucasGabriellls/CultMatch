@@ -115,6 +115,9 @@ public class FundingCall {
     }
 
     public void close() {
+        if (this.status == FundingCallStatus.ENCERRADO) {
+            return;
+        }
         this.status = FundingCallStatus.ENCERRADO;
     }
 
