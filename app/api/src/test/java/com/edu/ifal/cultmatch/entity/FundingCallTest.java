@@ -2,6 +2,7 @@ package com.edu.ifal.cultmatch.entity;
 
 import com.edu.ifal.cultmatch.enums.FundingCallStatus;
 import com.edu.ifal.cultmatch.enums.FundingSphere;
+import com.edu.ifal.cultmatch.exception.BusinessRuleException;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
@@ -24,29 +25,29 @@ class FundingCallTest {
         FundingCall call = createValid(FundingSphere.FEDERAL, null, null, TODAY);
         assertThat(call.isOpen(TODAY)).isTrue();
         assertThatThrownBy(() -> createValid(FundingSphere.FEDERAL, null, null, TODAY.minusDays(1)))
-                .isInstanceOf(IllegalArgumentException.class).hasMessageContaining("prazo");
+                .isInstanceOf(BusinessRuleException.class).hasMessageContaining("prazo");
     }
 
     @Test
     void zeroAndNegativeFinancialCeilingFail() {
         assertThatThrownBy(() -> create(FundingSphere.FEDERAL, null, null, TODAY, BigDecimal.ZERO))
-                .isInstanceOf(IllegalArgumentException.class);
+                .isInstanceOf(BusinessRuleException.class);
         assertThatThrownBy(() -> create(FundingSphere.FEDERAL, null, null, TODAY, new BigDecimal("-1")))
-                .isInstanceOf(IllegalArgumentException.class);
+                .isInstanceOf(BusinessRuleException.class);
     }
 
     @Test
     void municipalRequiresStateAndCity() {
         assertThatThrownBy(() -> create(FundingSphere.MUNICIPAL, "AL", null, TODAY, new BigDecimal("100")))
-                .isInstanceOf(IllegalArgumentException.class);
+                .isInstanceOf(BusinessRuleException.class);
         assertThatThrownBy(() -> create(FundingSphere.MUNICIPAL, null, "Maceió", TODAY, new BigDecimal("100")))
-                .isInstanceOf(IllegalArgumentException.class);
+                .isInstanceOf(BusinessRuleException.class);
     }
 
     @Test
     void estadualRequiresStateAndNormalizesCity() {
         assertThatThrownBy(() -> create(FundingSphere.ESTADUAL, null, "Maceió", TODAY, new BigDecimal("100")))
-                .isInstanceOf(IllegalArgumentException.class);
+                .isInstanceOf(BusinessRuleException.class);
         FundingCall call = create(FundingSphere.ESTADUAL, "AL", "Maceió", TODAY, new BigDecimal("100"));
         assertThat(call.getState()).isEqualTo("AL");
         assertThat(call.getCity()).isNull();

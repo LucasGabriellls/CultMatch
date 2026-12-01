@@ -2,6 +2,7 @@ package com.edu.ifal.cultmatch.entity;
 
 import com.edu.ifal.cultmatch.enums.FundingCallStatus;
 import com.edu.ifal.cultmatch.enums.FundingSphere;
+import com.edu.ifal.cultmatch.exception.BusinessRuleException;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
@@ -51,14 +52,14 @@ public class FundingCall {
 
         validateNotNull(sphere, "A esfera do edital é obrigatória.");
         validateNotNull(registrationDeadline, "O prazo de inscrição é obrigatório.");
-        validateNotNull(today, "A data atual é obrigatória.");
+        validateTodayNotNull(today, "A data atual é obrigatória.");
         validateNotNull(financialCeiling, "O teto financeiro é obrigatório.");
 
         if (registrationDeadline.isBefore(today)) {
-            throw new IllegalArgumentException("O prazo de inscrição não pode ser anterior à data atual.");
+            throw new BusinessRuleException("O prazo de inscrição não pode ser anterior à data atual.");
         }
         if (financialCeiling.compareTo(BigDecimal.ZERO) <= 0) {
-            throw new IllegalArgumentException("O teto financeiro deve ser maior que zero.");
+            throw new BusinessRuleException("O teto financeiro deve ser maior que zero.");
         }
 
         switch (sphere) {
@@ -97,12 +98,18 @@ public class FundingCall {
 
     private static void validateNotBlank(String value, String message) {
         if (value == null || value.isBlank()) {
-            throw new IllegalArgumentException(message);
+            throw new BusinessRuleException(message);
         }
     }
 
     private static void validateNotNull(Object value, String message) {
         if (value == null) {
+            throw new BusinessRuleException(message);
+        }
+    }
+
+    private static void validateTodayNotNull(LocalDate today, String message) {
+        if (today == null) {
             throw new IllegalArgumentException(message);
         }
     }
@@ -112,7 +119,7 @@ public class FundingCall {
     }
 
     public boolean isOpen(LocalDate today) {
-        validateNotNull(today, "A data atual é obrigatória.");
+        validateTodayNotNull(today, "A data atual é obrigatória.");
         return status == FundingCallStatus.ABERTO && !registrationDeadline.isBefore(today);
     }
 }
