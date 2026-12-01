@@ -1,22 +1,40 @@
-package com.edu.ifal.cultmatch.dto;
+package com.edu.ifal.cultmatch.entity;
 
+import com.edu.ifal.cultmatch.enums.FundingCallStatus;
 import com.edu.ifal.cultmatch.enums.FundingSphere;
-import com.edu.ifal.cultmatch.enums.PublicNoticeStatus;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 
-public class PublicNoticeResponseDTO {
+@Entity
+public class FundingCall {
 
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
     private String title;
+
+    @Enumerated(EnumType.STRING)
     private FundingSphere fundingSphere;
+
+    private String state;
     private String city;
     private String artisticArea;
     private LocalDate registrationDeadline;
-    private PublicNoticeStatus status;
+    private BigDecimal financialCeiling;
     private String officialLink;
 
-    public PublicNoticeResponseDTO() {
+    @Enumerated(EnumType.STRING)
+    private FundingCallStatus status;
+
+    public FundingCall() {
     }
 
     public Long getId() {
@@ -43,6 +61,14 @@ public class PublicNoticeResponseDTO {
         this.fundingSphere = fundingSphere;
     }
 
+    public String getState() {
+        return state;
+    }
+
+    public void setState(String state) {
+        this.state = state;
+    }
+
     public String getCity() {
         return city;
     }
@@ -67,12 +93,12 @@ public class PublicNoticeResponseDTO {
         this.registrationDeadline = registrationDeadline;
     }
 
-    public PublicNoticeStatus getStatus() {
-        return status;
+    public BigDecimal getFinancialCeiling() {
+        return financialCeiling;
     }
 
-    public void setStatus(PublicNoticeStatus status) {
-        this.status = status;
+    public void setFinancialCeiling(BigDecimal financialCeiling) {
+        this.financialCeiling = financialCeiling;
     }
 
     public String getOfficialLink() {
@@ -81,5 +107,13 @@ public class PublicNoticeResponseDTO {
 
     public void setOfficialLink(String officialLink) {
         this.officialLink = officialLink;
+    }
+
+    public FundingCallStatus getStatus() {
+        return status;
+    }
+
+    public void setStatus(FundingCallStatus status) {
+        this.status = status;
     }
 }

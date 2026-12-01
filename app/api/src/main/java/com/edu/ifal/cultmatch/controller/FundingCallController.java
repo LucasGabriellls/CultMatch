@@ -1,9 +1,9 @@
 package com.edu.ifal.cultmatch.controller;
 
-import com.edu.ifal.cultmatch.dto.PublicNoticeRequestDTO;
-import com.edu.ifal.cultmatch.dto.PublicNoticeResponseDTO;
+import com.edu.ifal.cultmatch.dto.fundingCall.FundingCallRequestDTO;
+import com.edu.ifal.cultmatch.dto.fundingCall.FundingCallResponseDTO;
 import com.edu.ifal.cultmatch.enums.FundingSphere;
-import com.edu.ifal.cultmatch.service.PublicNoticeService;
+import com.edu.ifal.cultmatch.service.FundingCallService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -18,28 +18,27 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/public-notices")
-public class PublicNoticeController {
+@RequestMapping("/api/v1/funding-calls")
+public class FundingCallController {
 
-    private final PublicNoticeService publicNoticeService;
+    private final FundingCallService fundingCallService;
 
-    public PublicNoticeController(PublicNoticeService publicNoticeService) {
-        this.publicNoticeService = publicNoticeService;
+    public FundingCallController(FundingCallService fundingCallService) {
+        this.fundingCallService = fundingCallService;
     }
 
     @PostMapping
-    public ResponseEntity<PublicNoticeResponseDTO> create(
-            @RequestBody PublicNoticeRequestDTO dto) {
-        PublicNoticeResponseDTO response = publicNoticeService.create(dto);
+    public ResponseEntity<FundingCallResponseDTO> create(@RequestBody FundingCallRequestDTO request) {
+        FundingCallResponseDTO response = fundingCallService.create(request);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
     @GetMapping
-    public ResponseEntity<List<PublicNoticeResponseDTO>> findByFilters(
+    public ResponseEntity<List<FundingCallResponseDTO>> findByFilters(
             @RequestParam(required = false) FundingSphere fundingSphere,
             @RequestParam(required = false) String city,
             @RequestParam(required = false) String artisticArea) {
-        List<PublicNoticeResponseDTO> responses = publicNoticeService.findByFilters(
+        List<FundingCallResponseDTO> responses = fundingCallService.findByFilters(
                 fundingSphere,
                 city,
                 artisticArea);
@@ -48,7 +47,7 @@ public class PublicNoticeController {
 
     @PatchMapping("/{id}/close")
     public ResponseEntity<Void> close(@PathVariable Long id) {
-        publicNoticeService.closePublicNotice(id);
+        fundingCallService.closePublicNotice(id);
         return ResponseEntity.noContent().build();
     }
 }

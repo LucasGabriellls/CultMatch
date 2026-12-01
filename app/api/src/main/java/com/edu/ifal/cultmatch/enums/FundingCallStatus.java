@@ -1,6 +1,6 @@
 package com.edu.ifal.cultmatch.enums;
 
-public enum PublicNoticeStatus {
+public enum FundingCallStatus {
     OPEN,
     CLOSED
 }
