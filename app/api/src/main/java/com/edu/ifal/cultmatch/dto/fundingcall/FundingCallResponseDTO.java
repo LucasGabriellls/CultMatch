@@ -8,7 +8,7 @@ import java.time.LocalDate;
 public record FundingCallResponseDTO(
         Long id,
         String title,
-        FundingSphere FundingSphere,
+        FundingSphere sphere,
         String city,
         String artisticArea,
         LocalDate registrationDeadline,

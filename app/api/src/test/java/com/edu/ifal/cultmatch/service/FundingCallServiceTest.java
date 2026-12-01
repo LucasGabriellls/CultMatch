@@ -10,12 +10,15 @@ import com.edu.ifal.cultmatch.repository.FundingCallRepository;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.InjectMocks;
+import org.junit.jupiter.api.BeforeEach;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.math.BigDecimal;
+import java.time.Clock;
+import java.time.Instant;
 import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.List;
 import java.util.Optional;
 
@@ -32,19 +35,23 @@ class FundingCallServiceTest {
     @Mock
     private FundingCallMapper fundingCallMapper;
 
-    @InjectMocks
     private FundingCallService fundingCallService;
+
+    @BeforeEach
+    void setUp() {
+        Clock clock = Clock.fixed(Instant.parse("2025-12-01T12:00:00Z"), ZoneId.of("America/Maceio"));
+        fundingCallService = new FundingCallService(fundingCallRepository, fundingCallMapper, clock);
+    }
 
     @Test
     @DisplayName("Should create funding call successfully with OPEN status")
     void shouldCreateSuccessfully() {
         FundingCallRequestDTO requestDTO = buildValidRequestDTO();
-        FundingCall entity = buildValidEntity();
-        FundingCall savedEntity = buildSavedEntity();
+        FundingCall savedEntity = buildValidEntity();
+        savedEntity.setId(1L);
         FundingCallResponseDTO responseDTO = buildValidResponseDTO();
 
-        when(fundingCallMapper.toEntity(requestDTO)).thenReturn(entity);
-        when(fundingCallRepository.save(entity)).thenReturn(savedEntity);
+        when(fundingCallRepository.save(any(FundingCall.class))).thenReturn(savedEntity);
         when(fundingCallMapper.toResponseDTO(savedEntity)).thenReturn(responseDTO);
 
         FundingCallResponseDTO result = fundingCallService.create(requestDTO);
@@ -52,17 +59,14 @@ class FundingCallServiceTest {
         assertThat(result).isNotNull();
         assertThat(result).isEqualTo(responseDTO);
         assertThat(result.status()).isEqualTo(FundingCallStatus.ABERTO);
-        verify(fundingCallRepository).save(entity);
+        verify(fundingCallRepository).save(any(FundingCall.class));
     }
 
     @Test
     @DisplayName("Should propagate exception when repository fails")
     void shouldPropagateExceptionWhenRepositoryFails() {
         FundingCallRequestDTO requestDTO = buildValidRequestDTO();
-        FundingCall entity = buildValidEntity();
-
-        when(fundingCallMapper.toEntity(requestDTO)).thenReturn(entity);
-        when(fundingCallRepository.save(entity))
+        when(fundingCallRepository.save(any(FundingCall.class)))
                 .thenThrow(new RuntimeException("Database error"));
 
         assertThatThrownBy(() -> fundingCallService.create(requestDTO))
@@ -178,33 +182,32 @@ class FundingCallServiceTest {
     }
 
     private FundingCall buildValidEntity() {
-        FundingCall entity = new FundingCall();
-        entity.setTitle("Edital de Inovação 2025");
-        entity.setFundingSphere(FundingSphere.FEDERAL);
-        entity.setState("AL");
-        entity.setCity("Maceió");
-        entity.setArtisticArea("Artes Visuais");
-        entity.setRegistrationDeadline(LocalDate.of(2025, 12, 31));
-        entity.setFinancialCeiling(new BigDecimal("500000.00"));
-        entity.setOfficialLink("https://exemplo.gov.br/edital");
+        FundingCall entity = FundingCall.create(
+                "Edital de Inovação 2025",
+                FundingSphere.FEDERAL,
+                "AL",
+                "Maceió",
+                "Artes Visuais",
+                LocalDate.of(2025, 12, 31),
+                new BigDecimal("500000.00"),
+                "https://exemplo.gov.br/edital",
+                LocalDate.of(2025, 12, 1));
+        entity.setId(1L);
         return entity;
     }
 
     private FundingCall buildEntity(Long id, String title) {
-        FundingCall entity = new FundingCall();
+        FundingCall entity = FundingCall.create(
+                title,
+                FundingSphere.FEDERAL,
+                null,
+                null,
+                "Artes Visuais",
+                LocalDate.of(2025, 12, 31),
+                new BigDecimal("500000.00"),
+                "https://exemplo.gov.br/edital",
+                LocalDate.of(2025, 12, 1));
         entity.setId(id);
-        entity.setTitle(title);
-        entity.setFundingSphere(FundingSphere.FEDERAL);
-        entity.setCity("Maceió");
-        entity.setArtisticArea("Artes Visuais");
-        entity.setStatus(FundingCallStatus.ABERTO);
-        return entity;
-    }
-
-    private FundingCall buildSavedEntity() {
-        FundingCall entity = buildValidEntity();
-        entity.setId(1L);
-        entity.setStatus(FundingCallStatus.ABERTO);
         return entity;
     }
 

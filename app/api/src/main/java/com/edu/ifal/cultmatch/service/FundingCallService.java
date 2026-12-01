@@ -9,6 +9,8 @@ import com.edu.ifal.cultmatch.mapper.FundingCallMapper;
 import com.edu.ifal.cultmatch.repository.FundingCallRepository;
 import org.springframework.stereotype.Service;
 
+import java.time.Clock;
+import java.time.LocalDate;
 import java.util.List;
 
 @Service
@@ -16,27 +18,39 @@ public class FundingCallService {
 
     private final FundingCallRepository fundingCallRepository;
     private final FundingCallMapper fundingCallMapper;
+    private final Clock clock;
 
-    public FundingCallService(FundingCallRepository fundingCallRepository, FundingCallMapper fundingCallMapper) {
+    public FundingCallService(FundingCallRepository fundingCallRepository,
+                              FundingCallMapper fundingCallMapper,
+                              Clock clock) {
         this.fundingCallRepository = fundingCallRepository;
         this.fundingCallMapper = fundingCallMapper;
+        this.clock = clock;
     }
 
     public FundingCallResponseDTO create(FundingCallRequestDTO request) {
-        FundingCall fundingCall = fundingCallMapper.toEntity(request);
-
-        fundingCall.setStatus(FundingCallStatus.ABERTO);
+        LocalDate today = LocalDate.now(clock);
+        FundingCall fundingCall = FundingCall.create(
+                request.title(),
+                request.sphere(),
+                request.state(),
+                request.city(),
+                request.artisticArea(),
+                request.registrationDeadline(),
+                request.financialCeiling(),
+                request.officialLink(),
+                today);
 
         FundingCall savedFundingCall = fundingCallRepository.save(fundingCall);
         return fundingCallMapper.toResponseDTO(savedFundingCall);
     }
 
     public List<FundingCallResponseDTO> findByFilters(
-            FundingSphere FundingSphere,
+            FundingSphere sphere,
             String city,
             String artisticArea) {
         List<FundingCall> fundingCall = fundingCallRepository.findByFilters(
-                FundingSphere,
+                sphere,
                 city,
                 artisticArea,
                 FundingCallStatus.ABERTO);
@@ -50,7 +64,7 @@ public class FundingCallService {
         FundingCall fundingCall = fundingCallRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Public notice not found: " + id));
 
-        fundingCall.setStatus(FundingCallStatus.ENCERRADO);
+        fundingCall.close();
         fundingCallRepository.save(fundingCall);
     }
 }

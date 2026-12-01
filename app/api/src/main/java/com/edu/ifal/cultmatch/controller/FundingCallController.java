@@ -4,6 +4,7 @@ import com.edu.ifal.cultmatch.dto.fundingcall.FundingCallRequestDTO;
 import com.edu.ifal.cultmatch.dto.fundingcall.FundingCallResponseDTO;
 import com.edu.ifal.cultmatch.enums.FundingSphere;
 import com.edu.ifal.cultmatch.service.FundingCallService;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -28,18 +29,18 @@ public class FundingCallController {
     }
 
     @PostMapping
-    public ResponseEntity<FundingCallResponseDTO> create(@RequestBody FundingCallRequestDTO request) {
+    public ResponseEntity<FundingCallResponseDTO> create(@Valid @RequestBody FundingCallRequestDTO request) {
         FundingCallResponseDTO response = fundingCallService.create(request);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
     @GetMapping
     public ResponseEntity<List<FundingCallResponseDTO>> findByFilters(
-            @RequestParam(required = false) FundingSphere FundingSphere,
+            @RequestParam(required = false) FundingSphere sphere,
             @RequestParam(required = false) String city,
             @RequestParam(required = false) String artisticArea) {
         List<FundingCallResponseDTO> responses = fundingCallService.findByFilters(
-                FundingSphere,
+                sphere,
                 city,
                 artisticArea);
         return ResponseEntity.ok(responses);

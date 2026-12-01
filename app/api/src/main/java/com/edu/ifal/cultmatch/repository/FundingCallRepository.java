@@ -17,7 +17,7 @@ public interface FundingCallRepository extends JpaRepository<FundingCall, Long> 
             + "AND (:artisticArea IS NULL OR call.artisticArea = :artisticArea) "
             + "AND (:status IS NULL OR call.status = :status)")
     List<FundingCall> findByFilters(
-            @Param("fundingSphere") FundingSphere FundingSphere,
+            @Param("fundingSphere") FundingSphere sphere,
             @Param("city") String city,
             @Param("artisticArea") String artisticArea,
             @Param("status") FundingCallStatus status);
