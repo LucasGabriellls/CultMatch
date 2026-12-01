@@ -1,4 +1,4 @@
-package com.edu.ifal.cultmatch.dto.fundingCall;
+package com.edu.ifal.cultmatch.dto.fundingcall;
 
 import com.edu.ifal.cultmatch.enums.FundingSphere;
 
@@ -7,7 +7,7 @@ import java.time.LocalDate;
 
 public record FundingCallRequestDTO(
         String title,
-        FundingSphere fundingSphere,
+        FundingSphere FundingSphere,
         String state,
         String city,
         String artisticArea,

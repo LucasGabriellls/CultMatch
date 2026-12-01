@@ -12,12 +12,12 @@ import java.util.List;
 public interface FundingCallRepository extends JpaRepository<FundingCall, Long> {
 
     @Query("SELECT call FROM FundingCall call "
-            + "WHERE (:fundingSphere IS NULL OR call.fundingSphere = :fundingSphere) "
+            + "WHERE (:fundingSphere IS NULL OR call.sphere = :fundingSphere) "
             + "AND (:city IS NULL OR call.city = :city) "
             + "AND (:artisticArea IS NULL OR call.artisticArea = :artisticArea) "
             + "AND (:status IS NULL OR call.status = :status)")
     List<FundingCall> findByFilters(
-            @Param("fundingSphere") FundingSphere fundingSphere,
+            @Param("fundingSphere") FundingSphere FundingSphere,
             @Param("city") String city,
             @Param("artisticArea") String artisticArea,
             @Param("status") FundingCallStatus status);

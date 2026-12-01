@@ -22,7 +22,7 @@ public class FundingCall {
     private String title;
 
     @Enumerated(EnumType.STRING)
-    private FundingSphere fundingSphere;
+    private FundingSphere sphere;
 
     private String state;
     private String city;
@@ -54,11 +54,11 @@ public class FundingCall {
     }
 
     public FundingSphere getFundingSphere() {
-        return fundingSphere;
+        return sphere;
     }
 
-    public void setFundingSphere(FundingSphere fundingSphere) {
-        this.fundingSphere = fundingSphere;
+    public void setFundingSphere(FundingSphere sphere) {
+        this.sphere = sphere;
     }
 
     public String getState() {

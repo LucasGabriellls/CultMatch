@@ -1,7 +1,7 @@
 package com.edu.ifal.cultmatch.controller;
 
-import com.edu.ifal.cultmatch.dto.fundingCall.FundingCallRequestDTO;
-import com.edu.ifal.cultmatch.dto.fundingCall.FundingCallResponseDTO;
+import com.edu.ifal.cultmatch.dto.fundingcall.FundingCallRequestDTO;
+import com.edu.ifal.cultmatch.dto.fundingcall.FundingCallResponseDTO;
 import com.edu.ifal.cultmatch.enums.FundingSphere;
 import com.edu.ifal.cultmatch.service.FundingCallService;
 import org.springframework.http.HttpStatus;
@@ -35,11 +35,11 @@ public class FundingCallController {
 
     @GetMapping
     public ResponseEntity<List<FundingCallResponseDTO>> findByFilters(
-            @RequestParam(required = false) FundingSphere fundingSphere,
+            @RequestParam(required = false) FundingSphere FundingSphere,
             @RequestParam(required = false) String city,
             @RequestParam(required = false) String artisticArea) {
         List<FundingCallResponseDTO> responses = fundingCallService.findByFilters(
-                fundingSphere,
+                FundingSphere,
                 city,
                 artisticArea);
         return ResponseEntity.ok(responses);

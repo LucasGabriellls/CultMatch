@@ -1,7 +1,7 @@
 package com.edu.ifal.cultmatch.service;
 
-import com.edu.ifal.cultmatch.dto.fundingCall.FundingCallRequestDTO;
-import com.edu.ifal.cultmatch.dto.fundingCall.FundingCallResponseDTO;
+import com.edu.ifal.cultmatch.dto.fundingcall.FundingCallRequestDTO;
+import com.edu.ifal.cultmatch.dto.fundingcall.FundingCallResponseDTO;
 import com.edu.ifal.cultmatch.entity.FundingCall;
 import com.edu.ifal.cultmatch.enums.FundingCallStatus;
 import com.edu.ifal.cultmatch.enums.FundingSphere;
@@ -32,11 +32,11 @@ public class FundingCallService {
     }
 
     public List<FundingCallResponseDTO> findByFilters(
-            FundingSphere fundingSphere,
+            FundingSphere FundingSphere,
             String city,
             String artisticArea) {
         List<FundingCall> fundingCall = fundingCallRepository.findByFilters(
-                fundingSphere,
+                FundingSphere,
                 city,
                 artisticArea,
                 FundingCallStatus.ABERTO);
@@ -50,7 +50,7 @@ public class FundingCallService {
         FundingCall fundingCall = fundingCallRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Public notice not found: " + id));
 
-        fundingCall.setStatus(FundingCallStatus.FECHADO);
+        fundingCall.setStatus(FundingCallStatus.ENCERRADO);
         fundingCallRepository.save(fundingCall);
     }
 }

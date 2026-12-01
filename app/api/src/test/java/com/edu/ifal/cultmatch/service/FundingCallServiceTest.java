@@ -1,7 +1,7 @@
 package com.edu.ifal.cultmatch.service;
 
-import com.edu.ifal.cultmatch.dto.fundingCall.FundingCallRequestDTO;
-import com.edu.ifal.cultmatch.dto.fundingCall.FundingCallResponseDTO;
+import com.edu.ifal.cultmatch.dto.fundingcall.FundingCallRequestDTO;
+import com.edu.ifal.cultmatch.dto.fundingcall.FundingCallResponseDTO;
 import com.edu.ifal.cultmatch.entity.FundingCall;
 import com.edu.ifal.cultmatch.enums.FundingCallStatus;
 import com.edu.ifal.cultmatch.enums.FundingSphere;
@@ -75,7 +75,7 @@ class FundingCallServiceTest {
     @Test
     @DisplayName("Should return list of funding calls mapped when filters match")
     void shouldReturnFundingCallsWhenFiltersMatch() {
-        FundingSphere sphere = FundingSphere.FEDERAL;
+        FundingSphere fundingSphere = FundingSphere.FEDERAL;
         String city = "Maceió";
         String artisticArea = "Artes Visuais";
 
@@ -89,20 +89,20 @@ class FundingCallServiceTest {
         );
 
         when(fundingCallRepository.findByFilters(
-                sphere, city, artisticArea, FundingCallStatus.ABERTO))
+                fundingSphere, city, artisticArea, FundingCallStatus.ABERTO))
                 .thenReturn(entities);
         when(fundingCallMapper.toResponseDTO(entities.get(0))).thenReturn(expected.get(0));
         when(fundingCallMapper.toResponseDTO(entities.get(1))).thenReturn(expected.get(1));
 
         List<FundingCallResponseDTO> result =
-                fundingCallService.findByFilters(sphere, city, artisticArea);
+                fundingCallService.findByFilters(fundingSphere, city, artisticArea);
 
         assertThat(result).isNotNull();
         assertThat(result).hasSize(2);
         assertThat(result).isEqualTo(expected);
 
         verify(fundingCallRepository)
-                .findByFilters(sphere, city, artisticArea, FundingCallStatus.ABERTO);
+                .findByFilters(fundingSphere, city, artisticArea, FundingCallStatus.ABERTO);
         verify(fundingCallMapper, times(2)).toResponseDTO(any());
     }
 
@@ -146,7 +146,7 @@ class FundingCallServiceTest {
 
         fundingCallService.closeFundingCall(id);
 
-        assertThat(entity.getStatus()).isEqualTo(FundingCallStatus.FECHADO);
+        assertThat(entity.getStatus()).isEqualTo(FundingCallStatus.ENCERRADO);
         verify(fundingCallRepository).findById(id);
         verify(fundingCallRepository).save(entity);
     }

@@ -1,12 +1,14 @@
-package com.edu.ifal.cultmatch.entity;
+package com.edu.ifal.cultmatch.entity.criterion;
+
+import com.edu.ifal.cultmatch.entity.Proponent;
 
 import java.util.List;
 
-public class CnaeCriteria implements EligibilityCriteria {
+public class CnaeCriterion implements EligibilityCriterion {
 
     private final List<String> allowedCnaes;
 
-    public CnaeCriteria(List<String> allowedCnaes) {
+    public CnaeCriterion(List<String> allowedCnaes) {
         this.allowedCnaes = allowedCnaes;
     }
 

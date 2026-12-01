@@ -1,7 +1,7 @@
 package com.edu.ifal.cultmatch.mapper;
 
-import com.edu.ifal.cultmatch.dto.fundingCall.FundingCallRequestDTO;
-import com.edu.ifal.cultmatch.dto.fundingCall.FundingCallResponseDTO;
+import com.edu.ifal.cultmatch.dto.fundingcall.FundingCallRequestDTO;
+import com.edu.ifal.cultmatch.dto.fundingcall.FundingCallResponseDTO;
 import com.edu.ifal.cultmatch.entity.FundingCall;
 import org.mapstruct.Mapper;
 
