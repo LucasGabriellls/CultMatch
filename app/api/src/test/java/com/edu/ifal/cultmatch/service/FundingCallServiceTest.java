@@ -5,6 +5,7 @@ import com.edu.ifal.cultmatch.dto.fundingcall.FundingCallResponseDTO;
 import com.edu.ifal.cultmatch.entity.FundingCall;
 import com.edu.ifal.cultmatch.enums.FundingCallStatus;
 import com.edu.ifal.cultmatch.enums.FundingSphere;
+import com.edu.ifal.cultmatch.exception.BusinessRuleException;
 import com.edu.ifal.cultmatch.exception.ResourceNotFoundException;
 import com.edu.ifal.cultmatch.mapper.FundingCallMapper;
 import com.edu.ifal.cultmatch.repository.FundingCallRepository;
@@ -183,6 +184,74 @@ class FundingCallServiceTest {
                 .hasMessage("Edital não encontrado com id: " + id);
 
         verify(fundingCallMapper, never()).toResponseDTO(any(), anyBoolean());
+    }
+
+    @Test
+    @DisplayName("Should update an open funding call successfully")
+    void shouldUpdateSuccessfully() {
+        Long id = 1L;
+        FundingCall entity = buildEntity(id, "Edital antigo");
+        FundingCallRequestDTO request = new FundingCallRequestDTO(
+                "Edital atualizado", FundingSphere.FEDERAL, null, null,
+                "Cinema", LocalDate.of(2025, 12, 31),
+                new BigDecimal("600000.00"), "https://exemplo.gov.br/novo");
+        FundingCallResponseDTO expected = buildResponseDTO(id, "Edital atualizado");
+
+        when(fundingCallRepository.findById(id)).thenReturn(Optional.of(entity));
+        when(fundingCallRepository.save(entity)).thenReturn(entity);
+        when(fundingCallMapper.toResponseDTO(entity, true)).thenReturn(expected);
+
+        FundingCallResponseDTO result = fundingCallService.update(id, request);
+
+        assertThat(result).isEqualTo(expected);
+        assertThat(entity.getTitle()).isEqualTo("Edital atualizado");
+        verify(fundingCallRepository).save(entity);
+    }
+
+    @Test
+    @DisplayName("Should throw ResourceNotFoundException when updating missing funding call")
+    void shouldThrowWhenUpdatingMissingFundingCall() {
+        Long id = 999L;
+        when(fundingCallRepository.findById(id)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> fundingCallService.update(id, buildValidRequestDTO()))
+                .isInstanceOf(ResourceNotFoundException.class)
+                .hasMessage("Edital não encontrado com id: " + id);
+
+        verify(fundingCallRepository, never()).save(any());
+    }
+
+    @Test
+    @DisplayName("Should reject update of closed funding call")
+    void shouldRejectUpdateOfClosedFundingCall() {
+        Long id = 1L;
+        FundingCall entity = buildEntity(id, "Edital fechado");
+        entity.close();
+        when(fundingCallRepository.findById(id)).thenReturn(Optional.of(entity));
+
+        assertThatThrownBy(() -> fundingCallService.update(id, buildValidRequestDTO()))
+                .isInstanceOf(BusinessRuleException.class)
+                .hasMessage("Não é possível editar um edital já encerrado.");
+
+        verify(fundingCallRepository, never()).save(any());
+    }
+
+    @Test
+    @DisplayName("Should reject update with past deadline")
+    void shouldRejectUpdateWithPastDeadline() {
+        Long id = 1L;
+        FundingCall entity = buildEntity(id, "Edital aberto");
+        FundingCallRequestDTO request = new FundingCallRequestDTO(
+                "Edital atualizado", FundingSphere.FEDERAL, null, null,
+                "Cinema", LocalDate.of(2025, 11, 30),
+                new BigDecimal("600000.00"), "https://exemplo.gov.br/novo");
+        when(fundingCallRepository.findById(id)).thenReturn(Optional.of(entity));
+
+        assertThatThrownBy(() -> fundingCallService.update(id, request))
+                .isInstanceOf(BusinessRuleException.class)
+                .hasMessageContaining("prazo");
+
+        verify(fundingCallRepository, never()).save(any());
     }
 
     @Test

@@ -45,7 +45,20 @@ public class FundingCall {
     private FundingCall(String title, FundingSphere sphere, String state, String city,
                        String artisticArea, LocalDate registrationDeadline,
                        BigDecimal financialCeiling, String officialLink, LocalDate today) {
+        applyAndValidate(title, sphere, state, city, artisticArea, registrationDeadline,
+                financialCeiling, officialLink, today);
+    }
 
+    public static FundingCall create(String title, FundingSphere sphere, String state, String city,
+                                     String artisticArea, LocalDate registrationDeadline,
+                                     BigDecimal financialCeiling, String officialLink, LocalDate today) {
+        return new FundingCall(title, sphere, state, city, artisticArea, registrationDeadline,
+                financialCeiling, officialLink, today);
+    }
+
+    private void applyAndValidate(String title, FundingSphere sphere, String state, String city,
+                                  String artisticArea, LocalDate registrationDeadline,
+                                  BigDecimal financialCeiling, String officialLink, LocalDate today) {
         validateNotBlank(title, "O título do edital é obrigatório.");
         validateNotBlank(artisticArea, "A área artística é obrigatória.");
         validateNotBlank(officialLink, "O link oficial é obrigatório.");
@@ -89,10 +102,13 @@ public class FundingCall {
         this.status = FundingCallStatus.ABERTO;
     }
 
-    public static FundingCall create(String title, FundingSphere sphere, String state, String city,
-                                     String artisticArea, LocalDate registrationDeadline,
-                                     BigDecimal financialCeiling, String officialLink, LocalDate today) {
-        return new FundingCall(title, sphere, state, city, artisticArea, registrationDeadline,
+    public void update(String title, FundingSphere sphere, String state, String city,
+                       String artisticArea, LocalDate registrationDeadline,
+                       BigDecimal financialCeiling, String officialLink, LocalDate today) {
+        if (this.status == FundingCallStatus.ENCERRADO) {
+            throw new BusinessRuleException("Não é possível editar um edital já encerrado.");
+        }
+        applyAndValidate(title, sphere, state, city, artisticArea, registrationDeadline,
                 financialCeiling, officialLink, today);
     }
 
