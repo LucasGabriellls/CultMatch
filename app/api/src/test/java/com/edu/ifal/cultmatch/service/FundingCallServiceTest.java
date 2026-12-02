@@ -5,6 +5,7 @@ import com.edu.ifal.cultmatch.dto.fundingcall.FundingCallResponseDTO;
 import com.edu.ifal.cultmatch.entity.FundingCall;
 import com.edu.ifal.cultmatch.enums.FundingCallStatus;
 import com.edu.ifal.cultmatch.enums.FundingSphere;
+import com.edu.ifal.cultmatch.enums.LegalNature;
 import com.edu.ifal.cultmatch.exception.BusinessRuleException;
 import com.edu.ifal.cultmatch.exception.ResourceNotFoundException;
 import com.edu.ifal.cultmatch.mapper.FundingCallMapper;
@@ -23,6 +24,7 @@ import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -64,6 +66,58 @@ class FundingCallServiceTest {
         assertThat(result).isEqualTo(responseDTO);
         assertThat(result.status()).isEqualTo(FundingCallStatus.ABERTO);
         verify(fundingCallRepository).save(any(FundingCall.class));
+    }
+
+    @Test
+    @DisplayName("Should normalize eligibility rules and default experience years")
+    void shouldNormalizeEligibilityRulesOnCreate() {
+        FundingCallRequestDTO request = new FundingCallRequestDTO(
+                "Edital elegibilidade", FundingSphere.FEDERAL, null, null,
+                "Artes Visuais", LocalDate.of(2025, 12, 31),
+                new BigDecimal("500000.00"), "https://exemplo.gov.br/edital",
+                Set.of(LegalNature.MEI), null, Set.of("9001-9/01"));
+
+        when(fundingCallRepository.save(any(FundingCall.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+        when(fundingCallMapper.toResponseDTO(any(FundingCall.class), anyBoolean()))
+                .thenAnswer(invocation -> buildResponseDTO(1L, "Edital elegibilidade"));
+
+        fundingCallService.create(request);
+
+        verify(fundingCallRepository).save(argThat(entity ->
+                entity.getMinimumExperienceYears() == 0
+                        && entity.getAllowedCnaes().equals(Set.of("9001901"))
+                        && entity.getAcceptedLegalNatures().equals(Set.of(LegalNature.MEI))));
+    }
+
+    @Test
+    @DisplayName("Should reject empty accepted legal natures")
+    void shouldRejectEmptyLegalNatures() {
+        FundingCallRequestDTO request = new FundingCallRequestDTO(
+                "Edital", FundingSphere.FEDERAL, null, null, "Artes Visuais",
+                LocalDate.of(2025, 12, 31), new BigDecimal("100"),
+                "https://exemplo.gov.br", Set.of(), 0, Set.of());
+
+        assertThatThrownBy(() -> fundingCallService.create(request))
+                .isInstanceOf(BusinessRuleException.class)
+                .hasMessage("Informe ao menos uma natureza jurídica aceita.");
+
+        verify(fundingCallRepository, never()).save(any());
+    }
+
+    @Test
+    @DisplayName("Should reject negative minimum experience years")
+    void shouldRejectNegativeExperienceYears() {
+        FundingCallRequestDTO request = new FundingCallRequestDTO(
+                "Edital", FundingSphere.FEDERAL, null, null, "Artes Visuais",
+                LocalDate.of(2025, 12, 31), new BigDecimal("100"),
+                "https://exemplo.gov.br", Set.of(LegalNature.MEI), -1, Set.of());
+
+        assertThatThrownBy(() -> fundingCallService.create(request))
+                .isInstanceOf(BusinessRuleException.class)
+                .hasMessage("O tempo mínimo de atuação não pode ser negativo.");
+
+        verify(fundingCallRepository, never()).save(any());
     }
 
     @Test
@@ -194,7 +248,8 @@ class FundingCallServiceTest {
         FundingCallRequestDTO request = new FundingCallRequestDTO(
                 "Edital atualizado", FundingSphere.FEDERAL, null, null,
                 "Cinema", LocalDate.of(2025, 12, 31),
-                new BigDecimal("600000.00"), "https://exemplo.gov.br/novo");
+                new BigDecimal("600000.00"), "https://exemplo.gov.br/novo",
+                Set.of(LegalNature.ASSOCIACAO), 2, Set.of("9001-9/01"));
         FundingCallResponseDTO expected = buildResponseDTO(id, "Edital atualizado");
 
         when(fundingCallRepository.findById(id)).thenReturn(Optional.of(entity));
@@ -205,6 +260,9 @@ class FundingCallServiceTest {
 
         assertThat(result).isEqualTo(expected);
         assertThat(entity.getTitle()).isEqualTo("Edital atualizado");
+        assertThat(entity.getAcceptedLegalNatures()).containsExactly(LegalNature.ASSOCIACAO);
+        assertThat(entity.getMinimumExperienceYears()).isEqualTo(2);
+        assertThat(entity.getAllowedCnaes()).containsExactly("9001901");
         verify(fundingCallRepository).save(entity);
     }
 
@@ -244,7 +302,8 @@ class FundingCallServiceTest {
         FundingCallRequestDTO request = new FundingCallRequestDTO(
                 "Edital atualizado", FundingSphere.FEDERAL, null, null,
                 "Cinema", LocalDate.of(2025, 11, 30),
-                new BigDecimal("600000.00"), "https://exemplo.gov.br/novo");
+                new BigDecimal("600000.00"), "https://exemplo.gov.br/novo",
+                Set.of(LegalNature.PESSOA_FISICA), 0, Set.of());
         when(fundingCallRepository.findById(id)).thenReturn(Optional.of(entity));
 
         assertThatThrownBy(() -> fundingCallService.update(id, request))
@@ -309,7 +368,10 @@ class FundingCallServiceTest {
                 "Artes Visuais",
                 LocalDate.of(2025, 12, 31),
                 new BigDecimal("500000.00"),
-                "https://exemplo.gov.br/edital"
+                "https://exemplo.gov.br/edital",
+                Set.of(LegalNature.PESSOA_FISICA),
+                0,
+                Set.of()
         );
     }
 
@@ -323,6 +385,9 @@ class FundingCallServiceTest {
                 LocalDate.of(2025, 12, 31),
                 new BigDecimal("500000.00"),
                 "https://exemplo.gov.br/edital",
+                Set.of(LegalNature.PESSOA_FISICA),
+                0,
+                Set.of(),
                 LocalDate.of(2025, 12, 1));
         entity.setId(1L);
         return entity;
@@ -338,6 +403,9 @@ class FundingCallServiceTest {
                 LocalDate.of(2025, 12, 31),
                 new BigDecimal("500000.00"),
                 "https://exemplo.gov.br/edital",
+                Set.of(LegalNature.PESSOA_FISICA),
+                0,
+                Set.of(),
                 LocalDate.of(2025, 12, 1));
         entity.setId(id);
         return entity;
@@ -355,7 +423,10 @@ class FundingCallServiceTest {
                 new BigDecimal("500000.00"),
                 "https://exemplo.gov.br/edital",
                 FundingCallStatus.ABERTO,
-                true
+                true,
+                Set.of(LegalNature.PESSOA_FISICA),
+                0,
+                Set.of()
         );
     }
 
@@ -371,7 +442,10 @@ class FundingCallServiceTest {
                 new BigDecimal("500000.00"),
                 "https://exemplo.gov.br/edital",
                 FundingCallStatus.ABERTO,
-                true
+                true,
+                Set.of(LegalNature.PESSOA_FISICA),
+                0,
+                Set.of()
         );
     }
 }

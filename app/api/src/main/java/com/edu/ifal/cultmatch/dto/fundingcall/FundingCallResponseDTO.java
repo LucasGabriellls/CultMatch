@@ -2,9 +2,11 @@ package com.edu.ifal.cultmatch.dto.fundingcall;
 
 import com.edu.ifal.cultmatch.enums.FundingCallStatus;
 import com.edu.ifal.cultmatch.enums.FundingSphere;
+import com.edu.ifal.cultmatch.enums.LegalNature;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.Set;
 
 public record FundingCallResponseDTO(
         Long id,
@@ -17,6 +19,9 @@ public record FundingCallResponseDTO(
         BigDecimal financialCeiling,
         String officialLink,
         FundingCallStatus status,
-        boolean open
+        boolean open,
+        Set<LegalNature> acceptedLegalNatures,
+        int minimumExperienceYears,
+        Set<String> allowedCnaes
 ) {
 }

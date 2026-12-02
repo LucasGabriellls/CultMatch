@@ -42,6 +42,9 @@ public class FundingCallService {
                 request.registrationDeadline(),
                 request.financialCeiling(),
                 request.officialLink(),
+                request.acceptedLegalNatures(),
+                request.minimumExperienceYears(),
+                request.allowedCnaes(),
                 today);
 
         FundingCall savedFundingCall = fundingCallRepository.save(fundingCall);
@@ -90,6 +93,9 @@ public class FundingCallService {
                 request.registrationDeadline(),
                 request.financialCeiling(),
                 request.officialLink(),
+                request.acceptedLegalNatures(),
+                request.minimumExperienceYears(),
+                request.allowedCnaes(),
                 today);
 
         FundingCall savedFundingCall = fundingCallRepository.save(fundingCall);
