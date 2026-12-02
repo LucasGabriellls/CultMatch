@@ -55,7 +55,7 @@ class FundingCallServiceTest {
         FundingCallResponseDTO responseDTO = buildValidResponseDTO();
 
         when(fundingCallRepository.save(any(FundingCall.class))).thenReturn(savedEntity);
-        when(fundingCallMapper.toResponseDTO(savedEntity)).thenReturn(responseDTO);
+        when(fundingCallMapper.toResponseDTO(savedEntity, true)).thenReturn(responseDTO);
 
         FundingCallResponseDTO result = fundingCallService.create(requestDTO);
 
@@ -76,7 +76,7 @@ class FundingCallServiceTest {
                 .isInstanceOf(RuntimeException.class)
                 .hasMessage("Database error");
 
-        verify(fundingCallMapper, never()).toResponseDTO(any());
+        verify(fundingCallMapper, never()).toResponseDTO(any(), anyBoolean());
     }
 
     @Test
@@ -98,8 +98,8 @@ class FundingCallServiceTest {
         when(fundingCallRepository.findByFilters(
                 fundingSphere, city, artisticArea, FundingCallStatus.ABERTO, TODAY))
                 .thenReturn(entities);
-        when(fundingCallMapper.toResponseDTO(entities.get(0))).thenReturn(expected.get(0));
-        when(fundingCallMapper.toResponseDTO(entities.get(1))).thenReturn(expected.get(1));
+        when(fundingCallMapper.toResponseDTO(entities.get(0), true)).thenReturn(expected.get(0));
+                when(fundingCallMapper.toResponseDTO(entities.get(1), true)).thenReturn(expected.get(1));
 
         List<FundingCallResponseDTO> result =
                 fundingCallService.findByFilters(fundingSphere, city, artisticArea);
@@ -110,7 +110,7 @@ class FundingCallServiceTest {
 
         verify(fundingCallRepository)
                 .findByFilters(fundingSphere, city, artisticArea, FundingCallStatus.ABERTO, TODAY);
-        verify(fundingCallMapper, times(2)).toResponseDTO(any());
+        verify(fundingCallMapper, times(2)).toResponseDTO(any(), anyBoolean());
     }
 
     @Test
@@ -125,7 +125,7 @@ class FundingCallServiceTest {
         assertThat(result).isNotNull();
         assertThat(result).isEmpty();
 
-        verify(fundingCallMapper, never()).toResponseDTO(any());
+        verify(fundingCallMapper, never()).toResponseDTO(any(), anyBoolean());
     }
 
     @Test
@@ -152,7 +152,37 @@ class FundingCallServiceTest {
                 .isInstanceOf(RuntimeException.class)
                 .hasMessage("Database error");
 
-        verify(fundingCallMapper, never()).toResponseDTO(any());
+        verify(fundingCallMapper, never()).toResponseDTO(any(), anyBoolean());
+    }
+
+    @Test
+    @DisplayName("Should return mapped DTO when finding funding call by id")
+    void shouldFindByIdSuccessfully() {
+        Long id = 1L;
+        FundingCall entity = buildEntity(id, "Edital A");
+        FundingCallResponseDTO expected = buildResponseDTO(id, "Edital A");
+
+        when(fundingCallRepository.findById(id)).thenReturn(Optional.of(entity));
+        when(fundingCallMapper.toResponseDTO(entity, true)).thenReturn(expected);
+
+        FundingCallResponseDTO result = fundingCallService.findById(id);
+
+        assertThat(result).isEqualTo(expected);
+        verify(fundingCallRepository).findById(id);
+        verify(fundingCallMapper).toResponseDTO(entity, true);
+    }
+
+    @Test
+    @DisplayName("Should throw ResourceNotFoundException when finding missing funding call")
+    void shouldThrowResourceNotFoundWhenFindByIdMissing() {
+        Long id = 999L;
+        when(fundingCallRepository.findById(id)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> fundingCallService.findById(id))
+                .isInstanceOf(ResourceNotFoundException.class)
+                .hasMessage("Edital não encontrado com id: " + id);
+
+        verify(fundingCallMapper, never()).toResponseDTO(any(), anyBoolean());
     }
 
     @Test
@@ -249,11 +279,14 @@ class FundingCallServiceTest {
                 1L,
                 "Edital de Inovação 2025",
                 FundingSphere.FEDERAL,
+                null,
                 "Maceió",
                 "Artes Visuais",
                 LocalDate.of(2025, 12, 31),
+                new BigDecimal("500000.00"),
+                "https://exemplo.gov.br/edital",
                 FundingCallStatus.ABERTO,
-                "https://exemplo.gov.br/edital"
+                true
         );
     }
 
@@ -262,11 +295,14 @@ class FundingCallServiceTest {
                 id,
                 title,
                 FundingSphere.FEDERAL,
+                null,
                 "Maceió",
                 "Artes Visuais",
                 LocalDate.of(2025, 12, 31),
+                new BigDecimal("500000.00"),
+                "https://exemplo.gov.br/edital",
                 FundingCallStatus.ABERTO,
-                "https://exemplo.gov.br/edital"
+                true
         );
     }
 }

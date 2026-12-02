@@ -45,7 +45,7 @@ public class FundingCallService {
                 today);
 
         FundingCall savedFundingCall = fundingCallRepository.save(fundingCall);
-        return fundingCallMapper.toResponseDTO(savedFundingCall);
+        return fundingCallMapper.toResponseDTO(savedFundingCall, savedFundingCall.isOpen(today));
     }
 
     @Transactional(readOnly = true)
@@ -62,8 +62,17 @@ public class FundingCallService {
                 today);
 
         return fundingCall.stream()
-                .map(fundingCallMapper::toResponseDTO)
+                .map(call -> fundingCallMapper.toResponseDTO(call, call.isOpen(today)))
                 .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public FundingCallResponseDTO findById(Long id) {
+        FundingCall fundingCall = fundingCallRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Edital não encontrado com id: " + id));
+
+        boolean open = fundingCall.isOpen(LocalDate.now(clock));
+        return fundingCallMapper.toResponseDTO(fundingCall, open);
     }
 
     @Transactional

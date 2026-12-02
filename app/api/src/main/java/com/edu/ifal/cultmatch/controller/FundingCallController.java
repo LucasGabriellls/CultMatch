@@ -46,6 +46,11 @@ public class FundingCallController {
         return ResponseEntity.ok(responses);
     }
 
+    @GetMapping("/{id}")
+    public ResponseEntity<FundingCallResponseDTO> findById(@PathVariable Long id) {
+        return ResponseEntity.ok(fundingCallService.findById(id));
+    }
+
     @PatchMapping("/{id}/close")
     public ResponseEntity<Void> close(@PathVariable Long id) {
         fundingCallService.closeFundingCall(id);

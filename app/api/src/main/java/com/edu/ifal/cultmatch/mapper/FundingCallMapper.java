@@ -6,5 +6,5 @@ import org.mapstruct.Mapper;
 
 @Mapper(componentModel = "spring")
 public interface FundingCallMapper {
-    FundingCallResponseDTO toResponseDTO(FundingCall fundingCall);
+    FundingCallResponseDTO toResponseDTO(FundingCall fundingCall, boolean open);
 }
