@@ -42,10 +42,13 @@ public class FundingCallService {
                 request.registrationDeadline(),
                 request.financialCeiling(),
                 request.officialLink(),
+                request.acceptedLegalNatures(),
+                request.minimumExperienceYears(),
+                request.allowedCnaes(),
                 today);
 
         FundingCall savedFundingCall = fundingCallRepository.save(fundingCall);
-        return fundingCallMapper.toResponseDTO(savedFundingCall);
+        return fundingCallMapper.toResponseDTO(savedFundingCall, savedFundingCall.isOpen(today));
     }
 
     @Transactional(readOnly = true)
@@ -53,15 +56,50 @@ public class FundingCallService {
             FundingSphere sphere,
             String city,
             String artisticArea) {
+        LocalDate today = LocalDate.now(clock);
         List<FundingCall> fundingCall = fundingCallRepository.findByFilters(
                 sphere,
                 city,
                 artisticArea,
-                FundingCallStatus.ABERTO);
+                FundingCallStatus.ABERTO,
+                today);
 
         return fundingCall.stream()
-                .map(fundingCallMapper::toResponseDTO)
+                .map(call -> fundingCallMapper.toResponseDTO(call, call.isOpen(today)))
                 .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public FundingCallResponseDTO findById(Long id) {
+        FundingCall fundingCall = fundingCallRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Edital não encontrado com id: " + id));
+
+        boolean open = fundingCall.isOpen(LocalDate.now(clock));
+        return fundingCallMapper.toResponseDTO(fundingCall, open);
+    }
+
+    @Transactional
+    public FundingCallResponseDTO update(Long id, FundingCallRequestDTO request) {
+        FundingCall fundingCall = fundingCallRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Edital não encontrado com id: " + id));
+
+        LocalDate today = LocalDate.now(clock);
+        fundingCall.update(
+                request.title(),
+                request.sphere(),
+                request.state(),
+                request.city(),
+                request.artisticArea(),
+                request.registrationDeadline(),
+                request.financialCeiling(),
+                request.officialLink(),
+                request.acceptedLegalNatures(),
+                request.minimumExperienceYears(),
+                request.allowedCnaes(),
+                today);
+
+        FundingCall savedFundingCall = fundingCallRepository.save(fundingCall);
+        return fundingCallMapper.toResponseDTO(savedFundingCall, savedFundingCall.isOpen(today));
     }
 
     @Transactional
