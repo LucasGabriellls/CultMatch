@@ -2,14 +2,14 @@ package com.edu.ifal.cultmatch.entity.criterion;
 
 import com.edu.ifal.cultmatch.entity.Proponent;
 
-import java.util.List;
+import java.util.Set;
 
 public class CnaeCriterion implements EligibilityCriterion {
 
-    private final List<String> allowedCnaes;
+    private final Set<String> allowedCnaes;
 
-    public CnaeCriterion(List<String> allowedCnaes) {
-        this.allowedCnaes = allowedCnaes;
+    public CnaeCriterion(Set<String> allowedCnaes) {
+        this.allowedCnaes = allowedCnaes == null ? null : Set.copyOf(allowedCnaes);
     }
 
     @Override
@@ -27,6 +27,6 @@ public class CnaeCriterion implements EligibilityCriterion {
 
     @Override
     public String getDescription() {
-        return "Allowed CNAEs: " + allowedCnaes;
+        return "CNAEs permitidos: " + allowedCnaes;
     }
 }

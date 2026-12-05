@@ -17,6 +17,6 @@ public class ExperienceTimeCriterion implements EligibilityCriterion {
 
     @Override
     public String getDescription() {
-        return "Minimum experience time: " + minimumYears + " years";
+        return "Tempo mínimo de atuação: " + minimumYears + " ano(s)";
     }
 }

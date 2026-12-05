@@ -4,6 +4,12 @@ import com.edu.ifal.cultmatch.enums.FundingCallStatus;
 import com.edu.ifal.cultmatch.enums.FundingSphere;
 import com.edu.ifal.cultmatch.enums.LegalNature;
 import com.edu.ifal.cultmatch.exception.BusinessRuleException;
+import com.edu.ifal.cultmatch.entity.criterion.CnaeCriterion;
+import com.edu.ifal.cultmatch.entity.criterion.EligibilityCriterion;
+import com.edu.ifal.cultmatch.entity.criterion.EligibilityEvaluation;
+import com.edu.ifal.cultmatch.entity.criterion.ExperienceTimeCriterion;
+import com.edu.ifal.cultmatch.entity.criterion.GeographicScopeCriterion;
+import com.edu.ifal.cultmatch.entity.criterion.LegalNatureCriterion;
 import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
 import jakarta.persistence.ElementCollection;
@@ -20,8 +26,10 @@ import lombok.Setter;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
 @Entity
@@ -220,8 +228,40 @@ public class FundingCall {
         return Collections.unmodifiableSet(allowedCnaes);
     }
 
+    public List<EligibilityCriterion> buildEligibilityCriteria() {
+        return List.of(
+                new LegalNatureCriterion(this.acceptedLegalNatures),
+                new ExperienceTimeCriterion(this.minimumExperienceYears),
+                new GeographicScopeCriterion(this.state, this.city),
+                new CnaeCriterion(this.allowedCnaes)
+        );
+    }
+
+    public EligibilityEvaluation evaluateEligibility(Proponent proponent, LocalDate today) {
+        if (proponent == null) {
+            throw new IllegalArgumentException("O proponente é obrigatório.");
+        }
+        if (!isOpen(today)) {
+            return new EligibilityEvaluation(false, List.of(),
+                    List.of("Edital encerrado ou com prazo de inscrição expirado."));
+        }
+
+        List<String> metCriteria = new ArrayList<>();
+        List<String> failedCriteria = new ArrayList<>();
+        for (EligibilityCriterion criterion : buildEligibilityCriteria()) {
+            if (criterion.evaluate(proponent)) {
+                metCriteria.add(criterion.getDescription());
+            } else {
+                failedCriteria.add(criterion.getDescription());
+            }
+        }
+
+        return new EligibilityEvaluation(failedCriteria.isEmpty(),
+                List.copyOf(metCriteria), List.copyOf(failedCriteria));
+    }
+
     public void close() {
-    if (this.status == FundingCallStatus.ENCERRADO) {
+        if (this.status == FundingCallStatus.ENCERRADO) {
             return;
         }
         this.status = FundingCallStatus.ENCERRADO;

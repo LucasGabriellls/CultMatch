@@ -26,6 +26,12 @@ public class GeographicScopeCriterion implements EligibilityCriterion {
 
     @Override
     public String getDescription() {
-        return "Geographic scope: " + state + " - " + city;
+        if (state == null && city == null) {
+            return "Abrangência nacional";
+        }
+        if (city == null) {
+            return "Abrangência estadual: " + state;
+        }
+        return "Abrangência municipal: " + city + "/" + state;
     }
 }
