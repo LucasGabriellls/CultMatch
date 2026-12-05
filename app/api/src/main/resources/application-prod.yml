@@ -1,0 +1,12 @@
+spring:
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+  flyway:
+    default-schema: ${DB_SCHEMA:prod}
+    schemas: ${DB_SCHEMA:prod}
+  jpa:
+    properties:
+      hibernate:
+        default_schema: ${DB_SCHEMA:prod}
