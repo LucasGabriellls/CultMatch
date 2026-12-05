@@ -61,6 +61,7 @@ class MatchingServiceTest {
         assertThat(result.eligible()).isTrue();
         assertThat(result.failedCriteria()).isEmpty();
         assertThat(result.metCriteria()).hasSize(4);
+        assertThat(result.suggestions()).isEmpty();
     }
 
     @Test
@@ -74,11 +75,14 @@ class MatchingServiceTest {
 
         assertThat(result.eligible()).isFalse();
         assertThat(result.failedCriteria()).containsExactlyInAnyOrder(
-                "Natureza jurídica aceita: [MEI]",
-                "Tempo mínimo de atuação: 3 ano(s)");
+                "Edital exige: [MEI], mas seu perfil é PESSOA_FISICA.",
+                "Edital exige no mínimo 3 ano(s) de atuação (seu perfil possui 1).");
         assertThat(result.metCriteria()).containsExactlyInAnyOrder(
-                "Abrangência municipal: Maceió/AL",
-                "CNAEs permitidos: [9001901]");
+                "Localização compatível com a abrangência do edital.",
+                "CNAE compatível com o edital.");
+        assertThat(result.suggestions()).containsExactlyInAnyOrder(
+                "Formalize-se como MEI ou Associação cultural conforme exigido pelo edital antes da inscrição.",
+                "Reúna portfólio, clipping, declarações ou contratos anteriores que comprovem pelo menos 3 ano(s) de atuação cultural.");
     }
 
     @Test
@@ -94,7 +98,8 @@ class MatchingServiceTest {
 
         assertThat(result.eligible()).isTrue();
         assertThat(result.failedCriteria()).isEmpty();
-        assertThat(result.metCriteria()).contains("Abrangência nacional");
+        assertThat(result.metCriteria()).contains("Localização compatível com a abrangência do edital.");
+        assertThat(result.suggestions()).isEmpty();
     }
 
     @Test

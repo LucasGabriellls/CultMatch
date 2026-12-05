@@ -13,16 +13,18 @@ public class CnaeCriterion implements EligibilityCriterion {
     }
 
     @Override
-    public boolean evaluate(Proponent proponent) {
-        if (proponent == null) {
-            return false;
-        }
-
+    public CriterionResult evaluate(Proponent proponent) {
         if (allowedCnaes == null || allowedCnaes.isEmpty()) {
-            return true;
+            return new CriterionResult("CNAE Cultural", true,
+                    "Edital sem restrição de CNAE.", null);
         }
-
-        return allowedCnaes.stream().anyMatch(proponent.getCnaes()::contains);
+        if (proponent != null && allowedCnaes.stream().anyMatch(proponent.getCnaes()::contains)) {
+            return new CriterionResult("CNAE Cultural", true,
+                    "CNAE compatível com o edital.", null);
+        }
+        return new CriterionResult("CNAE Cultural", false,
+                "Nenhum dos seus CNAEs está entre os permitidos: " + allowedCnaes + ".",
+                "Atualize seu cadastro CNPJ/MEI incluindo um dos CNAEs culturais exigidos (" + allowedCnaes + ") no Portal do Empreendedor ou Receita Federal.");
     }
 
     @Override

@@ -75,7 +75,9 @@ public class MatchingService {
                 call.getOfficialLink(),
                 evaluation.eligible(),
                 evaluation.metCriteria(),
-                evaluation.failedCriteria()
+                evaluation.failedCriteria(),
+                evaluation.suggestions(),
+                evaluation.results()
         );
     }
 }

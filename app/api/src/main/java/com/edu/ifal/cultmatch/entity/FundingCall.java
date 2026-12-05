@@ -5,6 +5,7 @@ import com.edu.ifal.cultmatch.enums.FundingSphere;
 import com.edu.ifal.cultmatch.enums.LegalNature;
 import com.edu.ifal.cultmatch.exception.BusinessRuleException;
 import com.edu.ifal.cultmatch.entity.criterion.CnaeCriterion;
+import com.edu.ifal.cultmatch.entity.criterion.CriterionResult;
 import com.edu.ifal.cultmatch.entity.criterion.EligibilityCriterion;
 import com.edu.ifal.cultmatch.entity.criterion.EligibilityEvaluation;
 import com.edu.ifal.cultmatch.entity.criterion.ExperienceTimeCriterion;
@@ -242,22 +243,20 @@ public class FundingCall {
             throw new IllegalArgumentException("O proponente é obrigatório.");
         }
         if (!isOpen(today)) {
-            return new EligibilityEvaluation(false, List.of(),
-                    List.of("Edital encerrado ou com prazo de inscrição expirado."));
+            return new EligibilityEvaluation(false, List.of(new CriterionResult(
+                    "Vigência do Edital",
+                    false,
+                    "Edital encerrado ou com prazo expirado.",
+                    "Aguarde a abertura de novo ciclo ou busque editais vigentes.")));
         }
 
-        List<String> metCriteria = new ArrayList<>();
-        List<String> failedCriteria = new ArrayList<>();
+        List<CriterionResult> results = new ArrayList<>();
         for (EligibilityCriterion criterion : buildEligibilityCriteria()) {
-            if (criterion.evaluate(proponent)) {
-                metCriteria.add(criterion.getDescription());
-            } else {
-                failedCriteria.add(criterion.getDescription());
-            }
+            results.add(criterion.evaluate(proponent));
         }
 
-        return new EligibilityEvaluation(failedCriteria.isEmpty(),
-                List.copyOf(metCriteria), List.copyOf(failedCriteria));
+        boolean eligible = results.stream().allMatch(CriterionResult::met);
+        return new EligibilityEvaluation(eligible, List.copyOf(results));
     }
 
     public void close() {

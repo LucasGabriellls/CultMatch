@@ -20,11 +20,19 @@ public class LegalNatureCriterion implements EligibilityCriterion {
     }
 
     @Override
-    public boolean evaluate(Proponent proponent) {
+    public CriterionResult evaluate(Proponent proponent) {
         if (proponent == null) {
-            return false;
+            return new CriterionResult("Natureza Jurídica", false,
+                    "Edital exige: " + acceptedLegalNatures + ", mas seu perfil é nulo.",
+                    "Formalize-se como MEI ou Associação cultural conforme exigido pelo edital antes da inscrição.");
         }
-        return acceptedLegalNatures.contains(proponent.getLegalNature());
+        if (acceptedLegalNatures.contains(proponent.getLegalNature())) {
+            return new CriterionResult("Natureza Jurídica", true,
+                    "Natureza jurídica compatível (" + proponent.getLegalNature() + ").", null);
+        }
+        return new CriterionResult("Natureza Jurídica", false,
+                "Edital exige: " + acceptedLegalNatures + ", mas seu perfil é " + proponent.getLegalNature() + ".",
+                "Formalize-se como MEI ou Associação cultural conforme exigido pelo edital antes da inscrição.");
     }
 
     @Override

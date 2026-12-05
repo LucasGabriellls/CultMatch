@@ -1,5 +1,6 @@
 package com.edu.ifal.cultmatch.dto.matching;
 
+import com.edu.ifal.cultmatch.entity.criterion.CriterionResult;
 import com.edu.ifal.cultmatch.enums.FundingSphere;
 
 import java.math.BigDecimal;
@@ -18,6 +19,8 @@ public record EligibilityMatchResponseDTO(
         String officialLink,
         boolean eligible,
         List<String> metCriteria,
-        List<String> failedCriteria
+        List<String> failedCriteria,
+        List<String> suggestions,
+        List<CriterionResult> criteriaResults
 ) {
 }
