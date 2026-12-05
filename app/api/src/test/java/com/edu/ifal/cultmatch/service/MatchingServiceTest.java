@@ -8,6 +8,7 @@ import com.edu.ifal.cultmatch.enums.LegalNature;
 import com.edu.ifal.cultmatch.exception.ResourceNotFoundException;
 import com.edu.ifal.cultmatch.repository.FundingCallRepository;
 import com.edu.ifal.cultmatch.repository.ProponentRepository;
+import org.springframework.data.jpa.domain.Specification;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -117,7 +118,7 @@ class MatchingServiceTest {
         ineligible.setId(3L);
 
         when(proponentRepository.findById(1L)).thenReturn(Optional.of(proponent));
-        when(fundingCallRepository.findByFilters(isNull(), isNull(), isNull(), any(), any()))
+        when(fundingCallRepository.findAll(any(Specification.class)))
                 .thenReturn(List.of(eligibleLater, ineligible, eligibleSooner));
 
         List<EligibilityMatchResponseDTO> matches = matchingService.findMatchesForProponent(1L);

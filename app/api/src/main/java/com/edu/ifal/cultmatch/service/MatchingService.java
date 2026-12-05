@@ -8,6 +8,7 @@ import com.edu.ifal.cultmatch.enums.FundingCallStatus;
 import com.edu.ifal.cultmatch.exception.ResourceNotFoundException;
 import com.edu.ifal.cultmatch.repository.FundingCallRepository;
 import com.edu.ifal.cultmatch.repository.ProponentRepository;
+import com.edu.ifal.cultmatch.repository.FundingCallSpecifications;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -37,8 +38,9 @@ public class MatchingService {
                 .orElseThrow(() -> new ResourceNotFoundException("Proponente não encontrado com id: " + proponentId));
 
         LocalDate today = LocalDate.now(clock);
-        List<FundingCall> calls = fundingCallRepository.findByFilters(
-                null, null, null, FundingCallStatus.ABERTO, today);
+        List<FundingCall> calls = fundingCallRepository.findAll(
+                FundingCallSpecifications.withActiveFilters(
+                        null, null, null, FundingCallStatus.ABERTO, today));
 
         return calls.stream()
                 .map(call -> toResponse(call, call.evaluateEligibility(proponent, today)))
