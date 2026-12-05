@@ -22,7 +22,7 @@ public class CnaeCriterion implements EligibilityCriterion {
             return true;
         }
 
-        return allowedCnaes.contains(proponent.getMainCnae());
+        return allowedCnaes.stream().anyMatch(proponent.getCnaes()::contains);
     }
 
     @Override
