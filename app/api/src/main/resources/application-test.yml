@@ -1,0 +1,9 @@
+spring:
+  jpa:
+    hibernate:
+      ddl-auto: validate
+
+app:
+  jwt:
+    secret: cultmatch-test-secret-key-with-at-least-32-bytes-2026
+    expiration-ms: 3600000

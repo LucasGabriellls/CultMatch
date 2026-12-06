@@ -30,6 +30,8 @@ services:
       DB_URL: jdbc:postgresql://db:5432/${POSTGRES_DB:-cultmatch}?currentSchema=${DB_SCHEMA:-prod}
       DB_USERNAME: ${POSTGRES_USER:-cultmatch}
       DB_PASSWORD: ${POSTGRES_PASSWORD:-cultmatch}
+      JWT_SECRET: ${JWT_SECRET:-cultmatch-dev-super-secret-key-with-at-least-32-bytes-2026}
+      JWT_EXPIRATION_MS: ${JWT_EXPIRATION_MS:-86400000}
 
 volumes:
   postgres_data:

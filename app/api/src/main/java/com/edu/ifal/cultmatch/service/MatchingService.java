@@ -9,6 +9,7 @@ import com.edu.ifal.cultmatch.exception.ResourceNotFoundException;
 import com.edu.ifal.cultmatch.repository.FundingCallRepository;
 import com.edu.ifal.cultmatch.repository.ProponentRepository;
 import com.edu.ifal.cultmatch.repository.FundingCallSpecifications;
+import com.edu.ifal.cultmatch.security.SecurityOwnership;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -34,6 +35,7 @@ public class MatchingService {
 
     @Transactional(readOnly = true)
     public List<EligibilityMatchResponseDTO> findMatchesForProponent(Long proponentId) {
+        SecurityOwnership.requireProponent(proponentId);
         Proponent proponent = proponentRepository.findById(proponentId)
                 .orElseThrow(() -> new ResourceNotFoundException("Proponente não encontrado com id: " + proponentId));
 
@@ -54,6 +56,7 @@ public class MatchingService {
 
     @Transactional(readOnly = true)
     public EligibilityMatchResponseDTO evaluateSingleCall(Long proponentId, Long fundingCallId) {
+        SecurityOwnership.requireProponent(proponentId);
         Proponent proponent = proponentRepository.findById(proponentId)
                 .orElseThrow(() -> new ResourceNotFoundException("Proponente não encontrado com id: " + proponentId));
         FundingCall call = fundingCallRepository.findById(fundingCallId)

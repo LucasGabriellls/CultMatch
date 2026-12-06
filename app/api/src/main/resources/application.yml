@@ -21,3 +21,8 @@ spring:
     properties:
       hibernate:
         default_schema: ${DB_SCHEMA:dev}
+
+app:
+  jwt:
+    secret: ${JWT_SECRET:cultmatch-dev-super-secret-key-with-at-least-32-bytes-2026}
+    expiration-ms: ${JWT_EXPIRATION_MS:86400000}

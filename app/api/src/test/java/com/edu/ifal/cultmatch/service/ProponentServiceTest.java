@@ -5,15 +5,20 @@ import com.edu.ifal.cultmatch.dto.proponent.ProponentResponseDTO;
 import com.edu.ifal.cultmatch.entity.Proponent;
 import com.edu.ifal.cultmatch.enums.LegalNature;
 import com.edu.ifal.cultmatch.exception.BusinessRuleException;
+import com.edu.ifal.cultmatch.exception.ForbiddenException;
 import com.edu.ifal.cultmatch.exception.ResourceNotFoundException;
 import com.edu.ifal.cultmatch.mapper.ProponentMapper;
 import com.edu.ifal.cultmatch.repository.ProponentRepository;
+import com.edu.ifal.cultmatch.security.AuthenticatedUser;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.context.SecurityContextHolder;
 
 import java.util.Optional;
 import java.util.Set;
@@ -21,6 +26,7 @@ import java.util.Set;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -39,6 +45,11 @@ class ProponentServiceTest {
     @BeforeEach
     void setUp() {
         proponentService = new ProponentService(proponentRepository, proponentMapper);
+    }
+
+    @AfterEach
+    void clearSecurityContext() {
+        SecurityContextHolder.clearContext();
     }
 
     @Test
@@ -147,6 +158,18 @@ class ProponentServiceTest {
         when(proponentMapper.toResponseDTO(proponent)).thenReturn(response);
 
         assertThat(proponentService.findById(7L)).isEqualTo(response);
+    }
+
+    @Test
+    void shouldRejectReadingAnotherProponentProfile() {
+        AuthenticatedUser authenticatedUser = mock(AuthenticatedUser.class);
+        when(authenticatedUser.getProponentId()).thenReturn(7L);
+        SecurityContextHolder.getContext().setAuthentication(
+                new UsernamePasswordAuthenticationToken(authenticatedUser, null));
+
+        assertThatThrownBy(() -> proponentService.findById(8L))
+                .isInstanceOf(ForbiddenException.class)
+                .hasMessage("Você não pode acessar dados de outro proponente.");
     }
 
     @Test

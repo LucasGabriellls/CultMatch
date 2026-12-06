@@ -7,6 +7,7 @@ import com.edu.ifal.cultmatch.exception.BusinessRuleException;
 import com.edu.ifal.cultmatch.exception.ResourceNotFoundException;
 import com.edu.ifal.cultmatch.mapper.ProponentMapper;
 import com.edu.ifal.cultmatch.repository.ProponentRepository;
+import com.edu.ifal.cultmatch.security.SecurityOwnership;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -44,6 +45,7 @@ public class ProponentService {
 
     @Transactional(readOnly = true)
     public ProponentResponseDTO findById(Long id) {
+        SecurityOwnership.requireProponent(id);
         Proponent proponent = proponentRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Proponente não encontrado com id: " + id));
         return proponentMapper.toResponseDTO(proponent);
@@ -51,6 +53,7 @@ public class ProponentService {
 
     @Transactional
     public ProponentResponseDTO update(Long id, ProponentRequestDTO request) {
+        SecurityOwnership.requireProponent(id);
         Proponent proponent = proponentRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Proponente não encontrado com id: " + id));
         String previousDocument = proponent.getDocument();
