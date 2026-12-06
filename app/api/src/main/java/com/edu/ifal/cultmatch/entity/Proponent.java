@@ -83,6 +83,12 @@ public class Proponent {
                 experienceYears, cnaes);
     }
 
+    public void update(String name, LegalNature legalNature, String document, String state,
+                       String city, String artisticArea, Integer experienceYears, Set<String> cnaes) {
+        applyAndValidate(name, legalNature, document, state, city, artisticArea,
+                experienceYears, cnaes);
+    }
+
     private void applyAndValidate(String name, LegalNature legalNature, String document,
                                   String state, String city, String artisticArea,
                                   Integer experienceYears, Set<String> cnaes) {

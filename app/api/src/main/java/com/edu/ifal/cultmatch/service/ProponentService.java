@@ -48,4 +48,29 @@ public class ProponentService {
                 .orElseThrow(() -> new ResourceNotFoundException("Proponente não encontrado com id: " + id));
         return proponentMapper.toResponseDTO(proponent);
     }
+
+    @Transactional
+    public ProponentResponseDTO update(Long id, ProponentRequestDTO request) {
+        Proponent proponent = proponentRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Proponente não encontrado com id: " + id));
+        String previousDocument = proponent.getDocument();
+
+        proponent.update(
+                request.name(),
+                request.legalNature(),
+                request.document(),
+                request.state(),
+                request.city(),
+                request.artisticArea(),
+                request.experienceYears(),
+                request.cnaes());
+
+        if (!proponent.getDocument().equals(previousDocument)
+                && proponentRepository.existsByDocument(proponent.getDocument())) {
+            throw new BusinessRuleException("Já existe um proponente cadastrado com este documento.");
+        }
+
+        Proponent saved = proponentRepository.save(proponent);
+        return proponentMapper.toResponseDTO(saved);
+    }
 }
