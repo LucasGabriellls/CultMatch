@@ -8,6 +8,7 @@ import com.edu.ifal.cultmatch.enums.FundingSphere;
 import com.edu.ifal.cultmatch.exception.ResourceNotFoundException;
 import com.edu.ifal.cultmatch.mapper.FundingCallMapper;
 import com.edu.ifal.cultmatch.repository.FundingCallRepository;
+import com.edu.ifal.cultmatch.repository.FundingCallSpecifications;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -57,12 +58,13 @@ public class FundingCallService {
             String city,
             String artisticArea) {
         LocalDate today = LocalDate.now(clock);
-        List<FundingCall> fundingCall = fundingCallRepository.findByFilters(
-                sphere,
-                city,
-                artisticArea,
-                FundingCallStatus.ABERTO,
-                today);
+        List<FundingCall> fundingCall = fundingCallRepository.findAll(
+                FundingCallSpecifications.withActiveFilters(
+                        sphere,
+                        city,
+                        artisticArea,
+                        FundingCallStatus.ABERTO,
+                        today));
 
         return fundingCall.stream()
                 .map(call -> fundingCallMapper.toResponseDTO(call, call.isOpen(today)))

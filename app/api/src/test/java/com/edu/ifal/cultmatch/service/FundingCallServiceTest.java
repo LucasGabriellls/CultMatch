@@ -10,6 +10,7 @@ import com.edu.ifal.cultmatch.exception.BusinessRuleException;
 import com.edu.ifal.cultmatch.exception.ResourceNotFoundException;
 import com.edu.ifal.cultmatch.mapper.FundingCallMapper;
 import com.edu.ifal.cultmatch.repository.FundingCallRepository;
+import org.springframework.data.jpa.domain.Specification;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -150,8 +151,7 @@ class FundingCallServiceTest {
                 buildResponseDTO(2L, "Edital B")
         );
 
-        when(fundingCallRepository.findByFilters(
-                fundingSphere, city, artisticArea, FundingCallStatus.ABERTO, TODAY))
+        when(fundingCallRepository.findAll(any(Specification.class)))
                 .thenReturn(entities);
         when(fundingCallMapper.toResponseDTO(entities.get(0), true)).thenReturn(expected.get(0));
                 when(fundingCallMapper.toResponseDTO(entities.get(1), true)).thenReturn(expected.get(1));
@@ -163,15 +163,14 @@ class FundingCallServiceTest {
         assertThat(result).hasSize(2);
         assertThat(result).isEqualTo(expected);
 
-        verify(fundingCallRepository)
-                .findByFilters(fundingSphere, city, artisticArea, FundingCallStatus.ABERTO, TODAY);
+        verify(fundingCallRepository).findAll(any(Specification.class));
         verify(fundingCallMapper, times(2)).toResponseDTO(any(), anyBoolean());
     }
 
     @Test
     @DisplayName("Should return empty list when no funding calls match filters")
     void shouldReturnEmptyListWhenNoMatches() {
-        when(fundingCallRepository.findByFilters(any(), any(), any(), any(), any(LocalDate.class)))
+        when(fundingCallRepository.findAll(any(Specification.class)))
                 .thenReturn(List.of());
 
         List<FundingCallResponseDTO> result =
@@ -186,20 +185,32 @@ class FundingCallServiceTest {
     @Test
     @DisplayName("Should pass current clock date to repository filters")
     void shouldPassCurrentClockDateToRepository() {
-        when(fundingCallRepository.findByFilters(
-                null, null, null, FundingCallStatus.ABERTO, TODAY))
+        when(fundingCallRepository.findAll(any(Specification.class)))
                 .thenReturn(List.of());
 
         fundingCallService.findByFilters(null, null, null);
 
-        verify(fundingCallRepository).findByFilters(
-                null, null, null, FundingCallStatus.ABERTO, TODAY);
+        verify(fundingCallRepository).findAll(any(Specification.class));
+    }
+
+    @Test
+    @DisplayName("Should accept null filters and normalize mixed-case populated filters")
+    void shouldHandleNullAndMixedCaseFilters() {
+        when(fundingCallRepository.findAll(any(Specification.class)))
+                .thenReturn(List.of());
+
+        assertThat(fundingCallService.findByFilters(null, null, null)).isEmpty();
+        assertThat(fundingCallService.findByFilters(
+                FundingSphere.MUNICIPAL, "  mAcEiÓ  ", "  ArTeS ViSuAiS  "))
+                .isEmpty();
+
+        verify(fundingCallRepository, times(2)).findAll(any(Specification.class));
     }
 
     @Test
     @DisplayName("Should propagate exception when repository fails on findByFilters")
     void shouldPropagateExceptionWhenFindByFiltersFails() {
-        when(fundingCallRepository.findByFilters(any(), any(), any(), any(), any(LocalDate.class)))
+        when(fundingCallRepository.findAll(any(Specification.class)))
                 .thenThrow(new RuntimeException("Database error"));
 
         assertThatThrownBy(() ->

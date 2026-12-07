@@ -11,12 +11,19 @@ public class ExperienceTimeCriterion implements EligibilityCriterion {
     }
 
     @Override
-    public boolean evaluate(Proponent proponent) {
-        return proponent != null && proponent.getYearsOfExperience() >= minimumYears;
+    public CriterionResult evaluate(Proponent proponent) {
+        if (proponent != null && proponent.getYearsOfExperience() >= minimumYears) {
+            return new CriterionResult("Tempo de Atuação", true,
+                    "Tempo mínimo de " + minimumYears + " ano(s) atendido.", null);
+        }
+        int experience = proponent == null ? 0 : proponent.getYearsOfExperience();
+        return new CriterionResult("Tempo de Atuação", false,
+                "Edital exige no mínimo " + minimumYears + " ano(s) de atuação (seu perfil possui " + experience + ").",
+                "Reúna portfólio, clipping, declarações ou contratos anteriores que comprovem pelo menos " + minimumYears + " ano(s) de atuação cultural.");
     }
 
     @Override
     public String getDescription() {
-        return "Minimum experience time: " + minimumYears + " years";
+        return "Tempo mínimo de atuação: " + minimumYears + " ano(s)";
     }
 }
