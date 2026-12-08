@@ -2,10 +2,11 @@ package com.edu.ifal.cultmatch.controller;
 
 import com.edu.ifal.cultmatch.dto.matching.EligibilityMatchResponseDTO;
 import com.edu.ifal.cultmatch.service.MatchingService;
-import org.springframework.http.ResponseEntity;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
@@ -21,15 +22,17 @@ public class MatchingController {
     }
 
     @GetMapping
-    public ResponseEntity<List<EligibilityMatchResponseDTO>> findMatches(
+    @ResponseStatus(HttpStatus.OK)
+    public List<EligibilityMatchResponseDTO> findMatches(
             @PathVariable Long proponentId) {
-        return ResponseEntity.ok(matchingService.findMatchesForProponent(proponentId));
+        return matchingService.findMatchesForProponent(proponentId);
     }
 
     @GetMapping("/{fundingCallId}")
-    public ResponseEntity<EligibilityMatchResponseDTO> evaluateSingleCall(
+    @ResponseStatus(HttpStatus.OK)
+    public EligibilityMatchResponseDTO evaluateSingleCall(
             @PathVariable Long proponentId,
             @PathVariable Long fundingCallId) {
-        return ResponseEntity.ok(matchingService.evaluateSingleCall(proponentId, fundingCallId));
+        return matchingService.evaluateSingleCall(proponentId, fundingCallId);
     }
 }

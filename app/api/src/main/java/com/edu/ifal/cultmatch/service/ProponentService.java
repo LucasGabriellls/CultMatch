@@ -23,26 +23,6 @@ public class ProponentService {
         this.proponentMapper = proponentMapper;
     }
 
-    @Transactional
-    public ProponentResponseDTO create(ProponentRequestDTO request) {
-        Proponent proponent = Proponent.create(
-                request.name(),
-                request.legalNature(),
-                request.document(),
-                request.state(),
-                request.city(),
-                request.artisticArea(),
-                request.experienceYears(),
-                request.cnaes());
-
-        if (proponentRepository.existsByDocument(proponent.getDocument())) {
-            throw new BusinessRuleException("Já existe um proponente cadastrado com este documento.");
-        }
-
-        Proponent saved = proponentRepository.save(proponent);
-        return proponentMapper.toResponseDTO(saved);
-    }
-
     @Transactional(readOnly = true)
     public ProponentResponseDTO findById(Long id) {
         SecurityOwnership.requireProponent(id);
