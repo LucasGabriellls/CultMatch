@@ -26,3 +26,10 @@ app:
   jwt:
     secret: ${JWT_SECRET:cultmatch-dev-super-secret-key-with-at-least-32-bytes-2026}
     expiration-ms: ${JWT_EXPIRATION_MS:86400000}
+
+cultmatch:
+  seed:
+    curator:
+      enabled: ${CULTMATCH_CURATOR_SEED_ENABLED:true}
+      email: ${CULTMATCH_CURATOR_EMAIL:curador@cultmatch.al.gov.br}
+      password: ${CULTMATCH_CURATOR_PASSWORD:Curador@2026}
