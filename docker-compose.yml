@@ -33,5 +33,16 @@ services:
       JWT_SECRET: ${JWT_SECRET:-cultmatch-dev-super-secret-key-with-at-least-32-bytes-2026}
       JWT_EXPIRATION_MS: ${JWT_EXPIRATION_MS:-86400000}
 
+  web:
+    build:
+      context: ./app/web
+      args:
+        VITE_API_URL: ${VITE_API_URL:-http://localhost:8080}
+    container_name: cultmatch-web
+    depends_on:
+      - api
+    ports:
+      - "${WEB_PORT:-3000}:80"
+
 volumes:
   postgres_data:
