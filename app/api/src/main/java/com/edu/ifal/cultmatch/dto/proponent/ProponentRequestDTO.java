@@ -8,13 +8,27 @@ import jakarta.validation.constraints.PositiveOrZero;
 import java.util.Set;
 
 public record ProponentRequestDTO(
-        @NotBlank String name,
-        @NotNull LegalNature legalNature,
-        @NotBlank String document,
-        @NotBlank String state,
-        @NotBlank String city,
-        @NotBlank String artisticArea,
-        @PositiveOrZero Integer experienceYears,
+        @NotBlank
+        String name,
+
+        @NotNull
+        LegalNature legalNature,
+
+        @NotBlank
+        String document,
+
+        @NotBlank
+        String state,
+
+        @NotBlank
+        String city,
+
+        @NotBlank
+        String artisticArea,
+
+        @PositiveOrZero
+        Integer experienceYears,
+
         Set<String> cnaes
 ) {
 }

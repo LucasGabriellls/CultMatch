@@ -1,0 +1,17 @@
+:root {
+  color-scheme: light;
+  --color-background: #f8f9fa;
+  --color-surface: #ffffff;
+  --color-border: #e4e4e7;
+  --color-cream: #f5efe6;
+  --color-orange: #ea580c;
+  --color-terracotta: #9a3412;
+  --color-sage: #65a30d;
+  --color-cobalt: #1d4ed8;
+  --color-graphite: #18181b;
+  --color-text-muted: #52525b;
+  --color-error: #b91c1c;
+  --radius-card: 24px;
+  --radius-control: 10px;
+  --shadow-card: 0 24px 70px rgb(24 24 27 / 9%);
+}

@@ -10,3 +10,10 @@ spring:
     properties:
       hibernate:
         default_schema: ${DB_SCHEMA:prod}
+
+cultmatch:
+  seed:
+    curator:
+      enabled: ${CULTMATCH_CURATOR_SEED_ENABLED:true}
+      email: ${CULTMATCH_CURATOR_EMAIL:}
+      password: ${CULTMATCH_CURATOR_PASSWORD:}

@@ -1,0 +1,133 @@
+.funding-card {
+  display: flex;
+  min-width: 0;
+  min-height: 220px;
+  flex-direction: column;
+  padding: 14px;
+  border: 1px solid var(--color-border);
+  border-top: 4px solid var(--color-cobalt);
+  border-radius: 6px;
+  background: var(--color-surface);
+  color: var(--color-graphite);
+  text-decoration: none;
+  transition:
+    box-shadow 140ms ease,
+    transform 140ms ease;
+}
+
+.funding-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgb(24 24 27 / 9%);
+}
+
+.funding-card:focus-visible {
+  outline: 3px solid rgb(29 78 216 / 45%);
+  outline-offset: 3px;
+}
+
+.funding-card__top {
+  display: flex;
+  min-height: 24px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.funding-card__status {
+  display: inline-flex;
+  width: fit-content;
+  align-items: center;
+  padding: 4px 9px;
+  border-radius: 999px;
+  font-size: 0.64rem;
+  font-weight: 750;
+  white-space: nowrap;
+}
+
+.funding-card__status.is-open {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.funding-card__status.is-closed {
+  background: #f4f4f5;
+  color: #52525b;
+}
+
+.funding-card__sphere {
+  font-size: 0.68rem;
+  font-weight: 750;
+  white-space: nowrap;
+}
+
+.funding-card__sphere.sphere-estadual {
+  color: #15803d;
+}
+
+.funding-card__sphere.sphere-municipal {
+  color: var(--color-cobalt);
+}
+
+.funding-card__sphere.sphere-federal {
+  color: var(--color-orange);
+}
+
+.funding-card__title {
+  display: -webkit-box;
+  overflow: hidden;
+  margin-bottom: 5px;
+  font-size: 0.93rem;
+  font-weight: 760;
+  letter-spacing: -0.025em;
+  line-height: 1.35;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.funding-card__subtitle {
+  overflow: hidden;
+  margin-bottom: 14px;
+  color: var(--color-text-muted);
+  font-size: 0.76rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.funding-card__meta {
+  display: grid;
+  grid-template-columns: 1.1fr 1.1fr 0.8fr;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 9px;
+  border-top: 1px solid #f0f0f0;
+}
+
+.funding-card__meta-item {
+  display: grid;
+  min-width: 0;
+  gap: 2px;
+}
+
+.funding-card__meta-item > span {
+  color: var(--color-text-muted);
+  font-size: 0.62rem;
+}
+
+.funding-card__meta-item > strong {
+  overflow: hidden;
+  font-size: 0.68rem;
+  font-weight: 730;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.funding-card__meta-item > strong.is-deadline-near {
+  color: #b91c1c;
+}
+
+@media (max-width: 460px) {
+  .funding-card {
+    min-height: 205px;
+  }
+}
