@@ -1,0 +1,15 @@
+.register-form {
+  gap: 18px;
+}
+
+.auth-shell--register .auth-content {
+  align-items: flex-start;
+}
+
+.auth-shell--register .auth-form-wrap {
+  max-width: 520px;
+}
+
+.auth-shell--register .auth-intro {
+  margin-bottom: 22px;
+}
