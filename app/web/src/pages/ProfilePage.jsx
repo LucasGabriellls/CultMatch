@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
+import Footer from '../components/Footer.jsx'
+import LoadingState from '../components/LoadingState.jsx'
 import Navbar from '../components/Navbar.jsx'
-import { useAuth } from '../contexts/AuthContext.jsx'
+import { useAuth } from '../contexts/useAuth.js'
 import proponentService from '../services/proponentService.js'
 import './ProfilePage.css'
 
@@ -280,9 +282,9 @@ function ProfilePage() {
         </header>
 
         {loading && (
-          <p className="profile-message" role="status">
+          <LoadingState className="profile-message">
             Carregando perfil...
-          </p>
+          </LoadingState>
         )}
 
         {!loading && loadError && (
@@ -456,6 +458,7 @@ function ProfilePage() {
               )}
 
               <button
+                aria-busy={saving}
                 className="profile-submit"
                 disabled={saving}
                 type="submit"
@@ -500,6 +503,7 @@ function ProfilePage() {
           </div>
         )}
       </main>
+      <Footer />
     </div>
   )
 }

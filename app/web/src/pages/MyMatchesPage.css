@@ -1,6 +1,12 @@
 .my-matches-page {
+  display: flex;
+  flex-direction: column;
   min-height: 100vh;
   background: var(--color-background);
+}
+
+.my-matches-page > main {
+  flex: 1;
 }
 
 .my-matches-content {

@@ -73,12 +73,19 @@
 
 .site-navbar__account {
   display: flex;
+  min-width: 0;
   align-items: center;
   justify-self: end;
   gap: 14px;
 }
 
+.site-navbar__session-loading {
+  color: var(--color-text-muted);
+  font-size: 0.78rem;
+}
+
 .site-navbar__user {
+  min-width: 0;
   max-width: 180px;
   overflow: hidden;
   color: var(--color-text-muted);
@@ -138,5 +145,10 @@
 
   .site-navbar__user {
     max-width: 120px;
+  }
+
+  .site-navbar__account {
+    max-width: 100%;
+    flex-wrap: wrap;
   }
 }

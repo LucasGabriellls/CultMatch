@@ -1,12 +1,13 @@
 import { useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
+import Footer from '../components/Footer.jsx'
 import logo from '../assets/logo-cultmatch.png'
-import { useAuth } from '../contexts/AuthContext.jsx'
+import { useAuth } from '../contexts/useAuth.js'
 import '../styles/AuthPages.css'
 import './LoginPage.css'
 
 function LoginPage() {
-  const { login } = useAuth()
+  const { login, sessionError } = useAuth()
   const location = useLocation()
   const navigate = useNavigate()
   const [email, setEmail] = useState('')
@@ -37,8 +38,8 @@ function LoginPage() {
   }
 
   return (
-    <main className="auth-page auth-page--login">
-      <div className="auth-shell">
+    <div className="auth-page auth-page--login">
+      <main className="auth-shell">
         <aside className="auth-editorial">
           <div className="auth-shapes" aria-hidden="true">
             <span className="auth-shape auth-shape--orange" />
@@ -74,11 +75,15 @@ function LoginPage() {
               Acesse editais e oportunidades para a sua jornada cultural.
             </p>
 
-            {location.state?.message && (
+            {location.state?.message ? (
               <p className="auth-notice" role="status">
                 {location.state.message}
               </p>
-            )}
+            ) : sessionError ? (
+              <p className="auth-error" role="alert">
+                {sessionError}
+              </p>
+            ) : null}
 
             <form className="auth-form" onSubmit={handleSubmit}>
               <label className="auth-field" htmlFor="login-email">
@@ -115,7 +120,12 @@ function LoginPage() {
                 </p>
               )}
 
-              <button className="auth-submit" disabled={submitting} type="submit">
+              <button
+                aria-busy={submitting}
+                className="auth-submit"
+                disabled={submitting}
+                type="submit"
+              >
                 {submitting ? 'Entrando...' : 'Entrar'}
               </button>
             </form>
@@ -125,8 +135,9 @@ function LoginPage() {
             </p>
           </div>
         </section>
-      </div>
-    </main>
+      </main>
+      <Footer />
+    </div>
   )
 }
 

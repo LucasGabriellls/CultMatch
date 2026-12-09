@@ -1,10 +1,10 @@
 import { Link, NavLink } from 'react-router-dom'
 import logo from '../assets/logo-cultmatch.png'
-import { useAuth } from '../contexts/AuthContext.jsx'
+import { useAuth } from '../contexts/useAuth.js'
 import './Navbar.css'
 
 function Navbar() {
-  const { user, isAuthenticated, isProponent, isCurator, logout } = useAuth()
+  const { user, isAuthenticated, isProponent, isCurator, loading, logout } = useAuth()
 
   return (
     <header className="site-navbar">
@@ -36,7 +36,11 @@ function Navbar() {
         </nav>
 
         <div className="site-navbar__account">
-          {isAuthenticated ? (
+          {loading ? (
+            <span className="site-navbar__session-loading" role="status">
+              Verificando sessão...
+            </span>
+          ) : isAuthenticated ? (
             <>
               <span className="site-navbar__user" title={user.email}>
                 {user.name || user.email}

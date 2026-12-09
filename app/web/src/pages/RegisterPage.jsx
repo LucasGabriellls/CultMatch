@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import Footer from '../components/Footer.jsx'
 import logo from '../assets/logo-cultmatch.png'
-import { useAuth } from '../contexts/AuthContext.jsx'
+import { useAuth } from '../contexts/useAuth.js'
 import '../styles/AuthPages.css'
 import './RegisterPage.css'
 
@@ -19,7 +20,7 @@ const initialForm = {
 }
 
 function RegisterPage() {
-  const { register } = useAuth()
+  const { register, sessionError } = useAuth()
   const navigate = useNavigate()
   const [form, setForm] = useState(initialForm)
   const [error, setError] = useState('')
@@ -109,8 +110,8 @@ function RegisterPage() {
   }
 
   return (
-    <main className="auth-page">
-      <div className="auth-shell auth-shell--register">
+    <div className="auth-page">
+      <main className="auth-shell auth-shell--register">
         <aside className="auth-editorial">
           <div className="auth-shapes" aria-hidden="true">
             <span className="auth-shape auth-shape--orange" />
@@ -145,6 +146,12 @@ function RegisterPage() {
             <p className="auth-intro">
               Conte um pouco sobre você e sua atuação cultural.
             </p>
+
+            {sessionError && (
+              <p className="auth-error" role="alert">
+                {sessionError}
+              </p>
+            )}
 
             <form className="auth-form register-form" onSubmit={handleSubmit}>
               <div className="auth-form-grid">
@@ -281,7 +288,12 @@ function RegisterPage() {
                 </p>
               )}
 
-              <button className="auth-submit" disabled={submitting} type="submit">
+              <button
+                aria-busy={submitting}
+                className="auth-submit"
+                disabled={submitting}
+                type="submit"
+              >
                 {submitting ? 'Criando conta...' : 'Criar conta'}
               </button>
             </form>
@@ -291,8 +303,9 @@ function RegisterPage() {
             </p>
           </div>
         </section>
-      </div>
-    </main>
+      </main>
+      <Footer />
+    </div>
   )
 }
 

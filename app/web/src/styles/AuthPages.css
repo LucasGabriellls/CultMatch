@@ -1,8 +1,11 @@
 .auth-page {
-  display: grid;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
   min-height: 100vh;
-  padding: 32px;
-  place-items: center;
+  padding: 24px 32px 16px;
   background:
     radial-gradient(circle at 5% 90%, rgb(101 163 13 / 5%), transparent 26rem),
     var(--color-background);
@@ -13,6 +16,7 @@
   display: grid;
   grid-template-columns: minmax(280px, 0.88fr) minmax(400px, 1.12fr);
   width: min(1120px, 100%);
+  margin: auto 0;
   min-height: 650px;
   overflow: hidden;
   border: 1px solid var(--color-border);
@@ -306,14 +310,14 @@
 
 @media (max-width: 760px) {
   .auth-page {
-    display: block;
     padding: 0;
   }
 
   .auth-shell,
   .auth-shell--register {
     display: block;
-    min-height: 100vh;
+    min-height: 0;
+    margin: 0;
     border: 0;
     border-radius: 0;
   }
@@ -361,6 +365,10 @@
 
   .auth-content {
     padding: 36px 24px 44px;
+  }
+
+  .auth-shell--register .auth-content {
+    align-items: center;
   }
 
   .auth-form-grid {

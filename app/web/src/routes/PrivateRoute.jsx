@@ -1,20 +1,23 @@
 import { Navigate, useLocation } from 'react-router-dom'
-import { useAuth } from '../contexts/AuthContext.jsx'
+import LoadingState from '../components/LoadingState.jsx'
+import { useAuth } from '../contexts/useAuth.js'
 
 function PrivateRoute({ children, allowedRoles }) {
-  const { isAuthenticated, loading, user } = useAuth()
+  const { isAuthenticated, loading, sessionError, user } = useAuth()
   const location = useLocation()
 
   if (loading) {
-    return (
-      <p role="status" aria-live="polite">
-        Carregando...
-      </p>
-    )
+    return <LoadingState>Verificando sua sessão...</LoadingState>
   }
 
   if (!isAuthenticated) {
-    return <Navigate to="/login" state={{ from: location }} replace />
+    return (
+      <Navigate
+        to="/login"
+        state={{ from: location, ...(sessionError && { message: sessionError }) }}
+        replace
+      />
+    )
   }
 
   if (allowedRoles?.length && !allowedRoles.includes(user.role)) {

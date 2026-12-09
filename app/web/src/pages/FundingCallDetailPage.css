@@ -1,6 +1,12 @@
 .funding-detail-page {
+  display: flex;
+  flex-direction: column;
   min-height: 100vh;
   background: var(--color-background);
+}
+
+.funding-detail-page > main {
+  flex: 1;
 }
 
 .funding-detail {
@@ -138,6 +144,7 @@
 }
 
 .funding-detail__official-link {
+  overflow-wrap: anywhere;
   color: var(--color-cobalt);
   font-size: 0.9rem;
   font-weight: 700;

@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
+import Footer from '../components/Footer.jsx'
+import LoadingState from '../components/LoadingState.jsx'
 import Navbar from '../components/Navbar.jsx'
 import FundingCallCard from '../components/FundingCallCard.jsx'
 import logo from '../assets/logo-cultmatch.png'
@@ -71,6 +73,9 @@ function HomePage() {
     [fundingCalls, filters.openOnly],
   )
   const openCount = visibleFundingCalls.filter((fundingCall) => fundingCall.open).length
+  const hasActiveFilters =
+    Boolean(filters.sphere || filters.city.trim() || filters.artisticArea.trim()) ||
+    filters.openOnly
 
   function updateFilter(event) {
     const { name, type, value, checked } = event.target
@@ -173,25 +178,41 @@ function HomePage() {
           </form>
 
           <div className="funding-results">
-            <p className="funding-results__count" aria-live="polite">
-              {loading
-                ? 'Carregando editais...'
-                : `${visibleFundingCalls.length} edital(is) encontrado(s) • ${openCount} com inscrições abertas`}
-            </p>
+            {!loading && !error && (
+              <p className="funding-results__count" aria-live="polite">
+                {visibleFundingCalls.length} edital(is) encontrado(s) • {openCount}{' '}
+                com inscrições abertas
+              </p>
+            )}
 
-            {error && (
+            {loading && (
+              <LoadingState className="funding-results__message">
+                Carregando editais...
+              </LoadingState>
+            )}
+
+            {!loading && error && (
               <p className="funding-results__message is-error" role="alert">
                 {error}
               </p>
             )}
 
             {!loading && !error && visibleFundingCalls.length === 0 && (
-              <p className="funding-results__message">
-                Nenhum edital encontrado com esses filtros.
-              </p>
+              <div className="funding-results__message funding-results__empty" role="status">
+                <p>
+                  {hasActiveFilters
+                    ? 'Nenhum edital encontrado com os filtros atuais. Ajuste os critérios ou limpe os filtros.'
+                    : 'Ainda não há editais disponíveis. Volte em breve para conferir novas oportunidades.'}
+                </p>
+                {hasActiveFilters && (
+                  <button onClick={clearFilters} type="button">
+                    Limpar filtros
+                  </button>
+                )}
+              </div>
             )}
 
-            {visibleFundingCalls.length > 0 && (
+            {!loading && !error && visibleFundingCalls.length > 0 && (
               <div className="funding-grid">
                 {visibleFundingCalls.map((fundingCall) => (
                   <FundingCallCard edital={fundingCall} key={fundingCall.id} />
@@ -201,6 +222,7 @@ function HomePage() {
           </div>
         </section>
       </main>
+      <Footer />
     </div>
   )
 }

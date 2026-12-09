@@ -1,5 +1,8 @@
 import axios from 'axios'
 
+export const API_UNAVAILABLE_MESSAGE =
+  'Não foi possível conectar ao servidor do CultMatch. Verifique sua conexão e se a API está disponível, e tente novamente.'
+
 const api = axios.create({
   baseURL: import.meta.env.VITE_API_URL || 'http://localhost:8080',
 })
@@ -57,8 +60,11 @@ api.interceptors.response.use(
     const detail = typeof problem.detail === 'string' ? problem.detail : ''
     const fieldErrors = formatFieldErrors(problem.errors ?? problem.fieldErrors)
     const problemMessage = [title, detail].filter(Boolean).join(': ')
+    const isNetworkError = !response && error?.code !== 'ERR_CANCELED'
     const message = [
-      problemMessage || error?.message || 'Erro ao realizar a requisição.',
+      isNetworkError
+        ? API_UNAVAILABLE_MESSAGE
+        : problemMessage || error?.message || 'Erro ao realizar a requisição.',
       fieldErrors && `Campos: ${fieldErrors}`,
     ]
       .filter(Boolean)
@@ -67,6 +73,7 @@ api.interceptors.response.use(
     const normalizedError = new Error(message)
     normalizedError.status = problem.status ?? response?.status
     normalizedError.rawData = rawData
+    normalizedError.code = error?.code
 
     return Promise.reject(normalizedError)
   },

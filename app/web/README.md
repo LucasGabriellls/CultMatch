@@ -1,16 +1,41 @@
-# React + Vite
+# CultMatch Web
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Frontend do CultMatch, desenvolvido com React e Vite.
 
-Currently, two official plugins are available:
+## Configuração
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Instale as dependências na pasta `app/web`:
 
-## React Compiler
+```sh
+npm install
+```
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+O Vite lê as variáveis do arquivo `.env` na raiz do monorepo. Configure a URL
+da API nesse arquivo, sem criar um `.env` dentro de `app/web`:
 
-## Expanding the Oxlint configuration
+```dotenv
+VITE_API_URL=http://localhost:8080
+```
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+Inicie também a API na URL configurada antes de testar as funcionalidades que
+dependem do backend.
+
+## Scripts
+
+Execute os comandos abaixo dentro de `app/web`:
+
+```sh
+npm run dev
+npm run build
+npm run lint
+```
+
+O build de produção é gerado em `app/web/dist/`.
+
+## Rotas
+
+| Acesso | Rotas |
+| --- | --- |
+| Público | `/`, `/editais/:id`, `/login`, `/register` |
+| `PROPONENT` | `/perfil`, `/meus-matches` |
+| `CURATOR` | `/curadoria` |

@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+import Footer from '../components/Footer.jsx'
+import LoadingState from '../components/LoadingState.jsx'
 import Navbar from '../components/Navbar.jsx'
-import { useAuth } from '../contexts/AuthContext.jsx'
+import { useAuth } from '../contexts/useAuth.js'
 import matchingService from '../services/matchingService.js'
 import './MyMatchesPage.css'
 
@@ -149,9 +151,9 @@ function MatchCriteriaDialog({ detail, loading, error, onClose }) {
         </header>
 
         {loading && (
-          <p className="match-dialog__message" role="status">
+          <LoadingState className="match-dialog__message">
             Carregando critérios...
-          </p>
+          </LoadingState>
         )}
 
         {!loading && error && (
@@ -400,9 +402,9 @@ function MyMatchesPage() {
 
         <section className="my-matches-results" aria-label="Editais compatíveis">
           {loading && (
-            <p className="my-matches-message" role="status">
+            <LoadingState className="my-matches-message">
               Buscando editais compatíveis...
-            </p>
+            </LoadingState>
           )}
 
           {!loading && error && (
@@ -449,6 +451,7 @@ function MyMatchesPage() {
           )}
         </section>
       </main>
+      <Footer />
 
       {activeFundingCallId !== null && (
         <MatchCriteriaDialog

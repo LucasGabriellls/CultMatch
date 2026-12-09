@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react'
+import Footer from '../components/Footer.jsx'
+import LoadingState from '../components/LoadingState.jsx'
 import Navbar from '../components/Navbar.jsx'
 import fundingCallService from '../services/fundingCallService.js'
 import './CuratorshipPage.css'
@@ -373,6 +375,7 @@ function CuratorshipPage() {
             </p>
           </div>
           <button
+            aria-busy={submitting}
             className="curatorship-primary-button"
             onClick={openCreateForm}
             type="button"
@@ -621,9 +624,9 @@ function CuratorshipPage() {
         )}
 
         {!listRequest.loaded && (
-          <p className="curatorship-list-message" role="status">
+          <LoadingState className="curatorship-list-message">
             Carregando editais...
-          </p>
+          </LoadingState>
         )}
 
         {listRequest.loaded &&
@@ -694,6 +697,7 @@ function CuratorshipPage() {
                     )}
                     {canClose && (
                       <button
+                        aria-busy={isClosing}
                         className="curatorship-danger-button"
                         disabled={isClosing}
                         onClick={() => handleClose(fundingCall)}
@@ -709,6 +713,7 @@ function CuratorshipPage() {
           </section>
         )}
       </main>
+      <Footer />
     </div>
   )
 }

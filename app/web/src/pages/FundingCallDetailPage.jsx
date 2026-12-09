@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
+import Footer from '../components/Footer.jsx'
+import LoadingState from '../components/LoadingState.jsx'
 import Navbar from '../components/Navbar.jsx'
 import fundingCallService from '../services/fundingCallService.js'
 import './FundingCallDetailPage.css'
@@ -58,6 +60,9 @@ function FundingCallDetailPage() {
     async function loadFundingCall() {
       try {
         const result = await fundingCallService.getById(id)
+        if (!result || typeof result !== 'object' || Array.isArray(result)) {
+          throw new Error('Não encontramos este edital. Verifique o endereço e tente novamente.')
+        }
         if (active) {
           setRequest({ id, fundingCall: result, error: '' })
         }
@@ -97,9 +102,9 @@ function FundingCallDetailPage() {
         </Link>
 
         {loading && (
-          <p className="funding-detail__message" role="status">
+          <LoadingState className="funding-detail__message">
             Carregando edital...
-          </p>
+          </LoadingState>
         )}
 
         {!loading && error && (
@@ -230,6 +235,7 @@ function FundingCallDetailPage() {
           </>
         )}
       </main>
+      <Footer />
     </div>
   )
 }

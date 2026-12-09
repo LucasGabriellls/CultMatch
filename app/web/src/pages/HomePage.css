@@ -1,6 +1,12 @@
 .home-page {
+  display: flex;
+  flex-direction: column;
   min-height: 100vh;
   background: var(--color-background);
+}
+
+.home-page > main {
+  flex: 1;
 }
 
 .home-hero {
@@ -196,6 +202,28 @@
   border-color: #fecaca;
   background: #fef2f2;
   color: var(--color-error);
+}
+
+.funding-results__empty {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+}
+
+.funding-results__empty button {
+  padding: 8px 12px;
+  border: 1px solid var(--color-cobalt);
+  border-radius: 6px;
+  background: var(--color-surface);
+  color: var(--color-cobalt);
+  cursor: pointer;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.funding-results__empty button:hover {
+  background: var(--color-cobalt);
+  color: var(--color-surface);
 }
 
 .funding-grid {

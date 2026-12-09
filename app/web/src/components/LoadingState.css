@@ -1,0 +1,38 @@
+.async-loading {
+  display: flex;
+  min-height: 56px;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.async-loading__spinner,
+button[aria-busy='true']::before {
+  width: 0.95rem;
+  height: 0.95rem;
+  flex: 0 0 auto;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: cultmatch-spin 700ms linear infinite;
+}
+
+button[aria-busy='true']::before {
+  display: inline-block;
+  margin-right: 8px;
+  content: '';
+  vertical-align: -0.14em;
+}
+
+@keyframes cultmatch-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .async-loading__spinner,
+  button[aria-busy='true']::before {
+    animation-duration: 1.8s;
+  }
+}
