@@ -1,6 +1,6 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import CuratorshipPage from '../pages/CuratorshipPage.jsx'
-import FundingCallDetailsPage from '../pages/FundingCallDetailsPage.jsx'
+import FundingCallDetailPage from '../pages/FundingCallDetailPage.jsx'
 import HomePage from '../pages/HomePage.jsx'
 import LoginPage from '../pages/LoginPage.jsx'
 import MyMatchesPage from '../pages/MyMatchesPage.jsx'
@@ -13,7 +13,7 @@ function AppRoutes() {
     <BrowserRouter>
       <Routes>
         <Route path="/" element={<HomePage />} />
-        <Route path="/editais/:id" element={<FundingCallDetailsPage />} />
+        <Route path="/editais/:id" element={<FundingCallDetailPage />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
         <Route
