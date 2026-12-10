@@ -7,7 +7,7 @@ services:
       POSTGRES_USER: ${POSTGRES_USER:-cultmatch}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-cultmatch}
     ports:
-      - "${POSTGRES_PORT:-5432}:5432"
+      - "${POSTGRES_PORT:-5433}:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
@@ -32,6 +32,9 @@ services:
       DB_PASSWORD: ${POSTGRES_PASSWORD:-cultmatch}
       JWT_SECRET: ${JWT_SECRET:-cultmatch-dev-super-secret-key-with-at-least-32-bytes-2026}
       JWT_EXPIRATION_MS: ${JWT_EXPIRATION_MS:-86400000}
+      CULTMATCH_CURATOR_SEED_ENABLED: ${CULTMATCH_CURATOR_SEED_ENABLED}
+      CULTMATCH_CURATOR_EMAIL: ${CULTMATCH_CURATOR_EMAIL}
+      CULTMATCH_CURATOR_PASSWORD: ${CULTMATCH_CURATOR_PASSWORD}
 
   web:
     build:
