@@ -1,33 +1,15 @@
-# CultMatch — Plataforma Inteligente de Fomento Cultural e Elegibilidade
+# CultMatch
 
-![Java](https://img.shields.io/badge/Java-25-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white)
-![Spring Boot](https://img.shields.io/badge/Spring_Boot-4.2.0-6DB33F?style=for-the-badge&logo=spring-boot&logoColor=white)
-![React](https://img.shields.io/badge/React-18+-61DAFB?style=for-the-badge&logo=react&logoColor=black)
-![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Neon_DB-316192?style=for-the-badge&logo=postgresql&logoColor=white)
-![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?style=for-the-badge&logo=docker&logoColor=white)
-
-O **CultMatch** é uma plataforma full-stack desenvolvida para democratizar e automatizar o acesso a políticas públicas de fomento à cultura no Brasil (como a Política Nacional Aldir Blanc — PNAB, Lei Paulo Gustavo e Lei Rouanet). 
-
-Por meio de um **Motor de Elegibilidade baseado no Padrão Strategy**, o sistema cruza o perfil jurídico, territorial e artístico de agentes culturais (*Proponentes*) com os critérios técnicos de editais publicados por gestores (*Curadores*), entregando um diagnóstico transparente e auditável sobre aptidão e eventuais pendências antes da submissão.
-
----
+Plataforma full-stack de fomento cultural que cruza o perfil jurídico, territorial e artístico de agentes culturais (*Proponentes*) com os requisitos técnicos de editais publicados por gestores (*Curadores*), entregando diagnósticos auditáveis de elegibilidade.
 
 ## Sumário
 
-1. [Problema e Solução](#problema-e-solução)
-2. [Arquitetura e Padrões de Projeto](#arquitetura-e-padrões-de-projeto)
-3. [Tecnologias Utilizadas](#tecnologias-utilizadas)
-4. [Estrutura do Repositório](#estrutura-do-repositório)
-5. [Como Executar o Projeto](#como-executar-o-projeto)
-6. [Guia de Utilização da Aplicação](#guia-de-utilização-da-aplicação)
-7. [Referência Rápida da API](#referência-rápida-da-api)
-
----
-
-## Problema e Solução
-
-* **O Problema:** Editais culturais possuem dezenas de restrições cruzadas (esfera municipal/estadual/federal, natureza jurídica permitida, tempo mínimo de comprovação cultural, CNAEs específicos e prazos). Artistas e produtores independentes frequentemente perdem tempo elaborando projetos para editais nos quais são inabilitados documentalmente logo na triagem.
-* **A Solução:** O CultMatch centraliza os editais em uma vitrine filtrável e realiza uma triagem automática em tempo real, informando a porcentagem de compatibilidade, os requisitos já atendidos (`✓`) e o motivo exato de qualquer bloqueio (`✕`).
+1. [Arquitetura e Padrões de Projeto](#arquitetura-e-padrões-de-projeto)
+2. [Tecnologias Utilizadas](#tecnologias-utilizadas)
+3. [Estrutura do Repositório](#estrutura-do-repositório)
+4. [Como Executar o Projeto](#como-executar-o-projeto)
+5. [Guia de Utilização da Aplicação](#guia-de-utilização-da-aplicação)
+6. [Referência Rápida da API](#referência-rápida-da-api)
 
 ---
 
@@ -39,7 +21,7 @@ O sistema segue uma arquitetura desacoplada **Cliente-Servidor (RESTful API + SP
 * **Arquitetura em Camadas:** Separação estrita entre `Controller` (contratos HTTP e validação Bean Validation), `Service` (regras de negócio e transações), `Mapper` (conversão DTO/Entidade em tempo de compilação com MapStruct) e `Repository` (persistência JPA com consultas dinâmicas JPQL).
 * **Padrão Strategy (Motor de Elegibilidade):** Cada critério legal de edital é isolado em um `@Component` independente implementando `EligibilityStrategy` (`LocationStrategy`, `LegalNatureStrategy`, `ExperienceStrategy`, `CnaeStrategy`, `DeadlineStrategy`). O `MatchService` recebe todas as estratégias via injeção de dependência (`List<EligibilityStrategy>`) e as executa sem *short-circuit*, garantindo diagnósticos completos e aderência ao **Princípio Aberto/Fechado (OCP)**.
 * **Determinismo Temporal (`java.time.Clock`):** Injeção de `Clock` configurado no fuso `America/Maceio` para avaliação precisa de vigência de editais e testabilidade unitária.
-* **Segurança Stateless (RBAC + JWT):** Autenticação via tokens JWT e controle de acesso baseado em papéis (`PROPONENT` e `CURATOR`) através da cadeia de filtros do Spring Security.
+* **Segurança Stateless (RBAC + JWT):** Autenticação via tokens JWT e controle de acesso baseado em papéis (`PROPONENT` e `CURATOR`) através da cadeia de filtros do Spring Security, com suporte a *seed* inicial configurável de curador via variáveis de ambiente.
 
 ### Frontend (`app/web`)
 * **Single Page Application (SPA):** Desenvolvida em React com separação entre camada de serviços HTTP (`services/`), gerenciamento global de sessão (`AuthContext`), proteção de rotas (`ProtectedRoute`) e componentes visuais reativos.
@@ -52,7 +34,7 @@ O sistema segue uma arquitetura desacoplada **Cliente-Servidor (RESTful API + SP
 | :--- | :--- |
 | **Backend** | Java 25, Spring Boot 4.2.0, Spring Security (JWT), Spring Data JPA, MapStruct, Lombok, Flyway |
 | **Frontend** | React, Vite, JavaScript (ES6+), CSS Modules / Tailwind |
-| **Banco de Dados** | PostgreSQL (Neon Cloud em produção / H2 em memória para testes) |
+| **Banco de Dados** | PostgreSQL e H2 em memória (testes) |
 | **Infraestrutura & Testes** | Docker, Docker Compose, JUnit 5, Mockito, MockMvc |
 
 ---
@@ -63,7 +45,7 @@ O sistema segue uma arquitetura desacoplada **Cliente-Servidor (RESTful API + SP
 CultMatch/
 ├── cultmatch-api/                 # API REST em Java 25 + Spring Boot
 │   ├── src/main/java/.../
-│   │   ├── config/                # SecurityConfig, CORS, ClockConfig
+│   │   ├── config/                # SecurityConfig, CORS, ClockConfig, CuratorSeed
 │   │   ├── controller/            # Endpoints REST (/api/v1/...)
 │   │   ├── dto/                   # Contratos imutáveis (Java Records)
 │   │   ├── entity/                # Entidades JPA e Enums de domínio
@@ -87,32 +69,60 @@ CultMatch/
 
 ## Como Executar o Projeto
 
+### Configuração de Variáveis de Ambiente (`.env`)
+
+Antes de subir a aplicação, crie um arquivo `.env` na raiz do repositório contendo todas as chaves obrigatórias abaixo:
+
+```env
+# Banco de Dados Local (Docker)
+POSTGRES_DB=cultmatch
+POSTGRES_USER=cultmatch
+POSTGRES_PASSWORD=cultmatch
+POSTGRES_PORT=5433
+
+# Perfil e Conexão Spring Boot
+SPRING_PROFILES_ACTIVE=prod
+DB_SCHEMA=prod
+DB_URL=jdbc:postgresql://localhost:5433/cultmatch?currentSchema=prod
+DB_USERNAME=cultmatch
+DB_PASSWORD=cultmatch
+
+# API e Autenticação JWT
+API_PORT=8080
+JWT_SECRET=cultmatch-dev-super-secret-key-with-at-least-32-bytes-2026
+JWT_EXPIRATION_MS=86400000
+
+# Seed Inicial do Curador
+CULTMATCH_CURATOR_SEED_ENABLED=true
+CULTMATCH_CURATOR_EMAIL=curador@cultmatch.al.gov.br
+CULTMATCH_CURATOR_PASSWORD=Curador@2026
+
+# Frontend Web
+VITE_API_URL=http://localhost:8080
+WEB_PORT=3000
+```
+
+> **Nota:** Caso utilize um banco PostgreSQL externo gerenciado, substitua `DB_URL`, `DB_USERNAME` e `DB_PASSWORD` pela string JDBC correspondente mantendo o parâmetro `currentSchema=prod`.
+
+---
+
 ### Opção 1: Via Docker Compose (Recomendado)
 
 Certifique-se de ter o **Docker** e o **Docker Compose** instalados.
 
-1. Clone o repositório:
+1. Clone o repositório e configure o `.env`:
    ```bash
    git clone https://github.com/LucasGabriellls/CultMatch.git
    cd CultMatch
    ```
 
-2. Configure as variáveis de ambiente (crie um arquivo `.env` na raiz com base no `.env.example`, se aplicável):
-   ```env
-   DB_URL=jdbc:postgresql://db:5432/cultmatch
-   DB_USERNAME=postgres
-   DB_PASSWORD=postgres
-   JWT_SECRET=sua_chave_secreta_super_segura_com_32_caracteres
-   VITE_API_URL=http://localhost:8080
-   ```
-
-3. Suba os containers:
+2. Suba os containers:
    ```bash
    docker compose up --build -d
    ```
 
-4. Acesse os serviços:
-   * **Frontend (Aplicação Web):** `http://localhost:5173` (ou `http://localhost:3000`, conforme mapeamento do Compose)
+3. Acesse os serviços:
+   * **Frontend (Aplicação Web):** `http://localhost:3000`
    * **Backend (API REST):** `http://localhost:8080`
 
 ---
@@ -121,14 +131,16 @@ Certifique-se de ter o **Docker** e o **Docker Compose** instalados.
 
 #### 1. Backend (`cultmatch-api`)
 * **Pré-requisitos:** JDK 25+ e Maven 3.9+ (ou `./mvnw`).
+
 ```bash
 cd cultmatch-api
 ./mvnw spring-boot:run
 ```
-*(Por padrão, o Flyway aplicará automaticamente as migrations de banco na inicialização).*
+*(O Flyway executará automaticamente as migrations no schema configurado e criará o usuário curador caso `CULTMATCH_CURATOR_SEED_ENABLED=true`.)*
 
 #### 2. Frontend (`app/web`)
 * **Pré-requisitos:** Node.js 20+ e npm.
+
 ```bash
 cd app/web
 npm install
@@ -140,17 +152,17 @@ npm run dev
 ## Guia de Utilização da Aplicação
 
 ### Fluxo 1: Visitante (Consulta Pública)
-1. Acesse a página inicial (**Vitrine de Editais**).
+1. Acesse a página inicial (**Vitrine de Editais**) em `http://localhost:3000`.
 2. Utilize a barra de filtros combinados para buscar oportunidades por **Esfera** (`Municipal`, `Estadual`, `Federal`), **UF**, **Município**, **Área Artística** ou **Status** (`Aberto` / `Encerrado`).
 3. Clique em qualquer edital para visualizar teto financeiro, prazo limite, link oficial e requisitos exigidos.
 
 ### Fluxo 2: Proponente Cultural (Agente Artístico)
 1. Clique em **Criar Conta** e selecione o perfil de **Proponente**.
-2. Preencha seus dados reais de atuação:
+2. Preencha seus dados de atuação:
    * **Natureza Jurídica:** Pessoa Física, MEI, Associação, Cooperativa, etc.
    * **Localização:** Estado (UF) e Município de atuação.
    * **Área Artística:** Ex.: `Música`, `Teatro`, `Multilinguagem`.
-   * **Experiência (anos)** e **CNAEs** (caso possua CNPJ/MEI).
+   * **Experiência (anos)** e **CNAEs** (caso possua CNPJ/MEI, separados por vírgula).
 3. Após fazer login, acesse a aba **Meus Matches** (ou clique em **Verificar Elegibilidade** dentro de um edital).
 4. Analise o diagnóstico gerado pelo motor:
    * **Badge Verde (`Elegível - 100%`):** Você atende a todos os critérios do edital e pode prosseguir para o link oficial de inscrição.
@@ -158,7 +170,7 @@ npm run dev
 5. Caso atualize seu CNPJ, endereço ou tempo de atuação na tela de **Perfil**, os matches são recalculados instantaneamente.
 
 ### Fluxo 3: Curador (Gestor de Editais)
-1. Faça login com uma conta com papel `CURATOR`.
+1. Faça login utilizando as credenciais configuradas no `.env` (`CULTMATCH_CURATOR_EMAIL` / `CULTMATCH_CURATOR_PASSWORD`).
 2. Acesse o painel **Curadoria / Cadastrar Edital**.
 3. Preencha os metadados do chamamento público:
    * Título, Esfera, UF, Município, Área Artística, Teto Financeiro e Link Oficial.
@@ -182,6 +194,3 @@ npm run dev
 | `PATCH` | `/api/v1/funding-calls/{id}/close` | `CURATOR` | Encerra manualmente um edital ativo |
 | `GET` | `/api/v1/matches` | `PROPONENT` | Executa o motor Strategy e retorna diagnósticos |
 | `PUT` | `/api/v1/proponents/me` | `PROPONENT` | Atualiza os dados cadastrais do proponente logado |
-
----
-
