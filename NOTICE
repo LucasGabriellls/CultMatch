@@ -1,0 +1,9 @@
+CultMatch
+Copyright 2026 Lucas Gabriel da Silva Souza
+
+Aplicação de tecnologia social idealizada e desenvolvida por Lucas Gabriel da Silva Souza
+no âmbito do Bacharelado em Sistemas de Informação do Instituto Federal de Alagoas (IFAL),
+voltada à democratização do acesso a políticas públicas de fomento cultural (PNAB / Lei nº 14.903/2024).
+
+Este software consome dados públicos disponibilizados pela API aberta do Portal CultBR
+(Ministério da Cultura).
