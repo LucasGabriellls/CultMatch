@@ -13,12 +13,20 @@
     <version>0.0.1-SNAPSHOT</version>
     <name>cultmatch-api</name>
     <description>API for CultMatch Project</description>
-    <url/>
+    <url>https://github.com/LucasGabriellls/CultMatch</url>
     <licenses>
-        <license/>
+        <license>
+            <name>Apache License, Version 2.0</name>
+            <url>https://www.apache.org/licenses/LICENSE-2.0.txt</url>
+            <distribution>repo</distribution>
+        </license>
     </licenses>
     <developers>
-        <developer/>
+        <developer>
+            <id>LucasGabriellls</id>
+            <name>Lucas Gabriel da Silva Souza</name>
+            <email>lcgabriell82@gmail.com</email>
+        </developer>
     </developers>
     <scm>
         <connection/>
